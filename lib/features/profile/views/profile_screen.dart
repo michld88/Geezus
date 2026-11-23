@@ -142,7 +142,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 // Statistik 7 hari — Modul II GridView
                 const SectionHeader(title: 'Statistik 7 Hari Terakhir'),
                 const SizedBox(height: 8),
-                GridView.builder(
+                GridView(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -151,8 +151,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     crossAxisSpacing: 8,
                     childAspectRatio: 1,
                   ),
-                  itemCount: 7,
-                  itemBuilder: (_, i) {
+                  children: List<Widget>.generate(7, (i) {
                     final day  = monday.add(Duration(days: i));
                     final dist = _distanceOnDay(runBox, day);
                     final isToday = day.year == today.year &&
@@ -187,7 +186,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ],
                       ),
                     );
-                  },
+                  }),
                 ),
                 const SizedBox(height: 20),
 

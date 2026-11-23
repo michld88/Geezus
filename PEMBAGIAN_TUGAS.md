@@ -1,6 +1,6 @@
 # GEEZUS — DOKUMEN INDUK PROYEK
 
-> **Status dokumen:** v3.0 · **Sumber kebenaran tunggal (single source of truth)**
+> **Status dokumen:** v3.1 · **Sumber kebenaran tunggal (single source of truth)**
 > **Dibaca oleh:** Orang 1, Orang 2, dan AI agent masing-masing
 > **Jangan diubah tanpa kesepakatan kedua pihak.** Kalau ada yang perlu diubah, ubah di sini dulu, baru di file tugas.
 
@@ -431,6 +431,12 @@ class NotificationService {
 }
 ```
 
+> **Catatan implementasi (v23 API):** `flutter_local_notifications: ^23.x` memakai **named
+> parameter** — `show(id:, title:, body:, notificationDetails:)`,
+> `zonedSchedule(id:, title:, body:, scheduledDate:, notificationDetails:, androidScheduleMode:)`,
+> `cancel(id:)`. Contoh posisional dari tutorial lama tidak akan compile. Detail lengkap +
+> tabel perbandingan ada di `TUGAS_ORANG_2.md` § O2-07.
+
 ### 5.9 `services/location_service.dart` [O2]
 
 ```dart
@@ -813,7 +819,31 @@ Proyek dianggap selesai kalau **semua** baris ini ✅:
 | v1.0 | 21 Nov 2026 | Dokumen awal — 5 tab, termasuk Boss Battle & AI Coach |
 | v2.0 | 21 Nov 2026 | Hapus fitur **game** (Boss Battle) & **AI** (AI Coach). Tab jadi 4 |
 | **v3.0** | **21 Nov 2026** | **Pecah jadi 3 file (induk + 2 tugas). API ditetapkan: `wger.de` (diverifikasi) + Open-Meteo opsional. Tech stack dikunci dengan versi. Pembagian beban disamakan (O1 1555 baris / O2 1560 baris). Tab "Community" → "Latihan". |
+| v3.1 | 23 Nov 2026 | Audit hasil kerja Orang 1 (commit `8e752a7`) — 3 penyimpangan diperbaiki: (1) `EmptyState` tidak sesuai kontrak §5.3, (2) `GridView.builder` di `profile_screen` melanggar Modul II-21, (3) aset `logo_geezus.png` & `empty_state.png` belum ada. Ditambah catatan API v23 (`named parameter`) di §5.8. |
 
 ---
 
-*Dokumen induk v3.0 — jangan diubah tanpa kesepakatan. Perubahan wajib masuk §13.*
+## 13.1 CATATAN AUDIT ORANG 1 (v3.1)
+
+Ketiga hal di bawah **sudah diperbaiki** sebelum Orang 2 mulai. Tidak perlu dikerjakan ulang,
+tapi dicatat supaya kalian tidak mengulangi pola yang sama.
+
+| # | File | Masalah | Perbaikan |
+|---|---|---|---|
+| 1 | `lib/core/widgets/empty_state.dart` | Field hanya `message`, tidak ada `Image.asset`, tidak ada tombol aksi — melanggar kontrak §5.3 | Ditulis ulang: `title`, `subtitle`, `actionLabel`, `onAction`; `Image.asset('assets/images/empty_state.png', height: 140)` + `errorBuilder` → `Icon(Icons.inbox_outlined)`; tombol `AppButton` hanya muncul kalau `actionLabel != null` |
+| 2 | `lib/features/profile/views/profile_screen.dart` | `GridView.builder` — Modul II-21 mensyaratkan widget `GridView` biasa | Diganti `GridView` + `List<Widget>.generate(7, ...)` dengan `shrinkWrap: true` dan `NeverScrollableScrollPhysics()` |
+| 3 | `assets/images/*.png` | `flutter analyze` gagal: aset dideklarasikan di `pubspec.yaml` tapi file tidak ada | Dibuat lewat skrip Python/PIL: `logo_geezus.png` 512×512 dan `empty_state.png` 400×400 |
+
+**Pelajaran untuk kalian berdua:**
+
+1. Kalau dokumen induk menulis signature lengkap, **copy signature-nya apa adanya** — jangan
+   improvisasi nama field.
+2. Modul II punya hitungan widget. **Widget dasar yang diminta modul harus muncul dalam bentuk
+   dasarnya** (`GridView`, bukan `GridView.builder`), meski `.builder` lebih efisien.
+   `ListView.builder` **boleh** dipakai di tempat lain — daftar lengkap ada di §9.
+3. Setelah `flutter pub get` / deklarasi aset, langsung jalankan `flutter analyze`. Jangan
+   menunda sampai akhir.
+
+---
+
+*Dokumen induk v3.1 — jangan diubah tanpa kesepakatan. Perubahan wajib masuk §13.*
