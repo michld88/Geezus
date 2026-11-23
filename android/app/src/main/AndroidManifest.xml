@@ -1,5 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Modul V: WAJIB ada di manifest utama (bukan cuma di src/debug), karena
+         aplikasi memang memanggil API wger.de saat runtime. Tanpa ini, APK release
+         akan gagal request dengan SocketException. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <!-- Modul VII: permission lokasi -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
@@ -12,7 +17,7 @@
     <uses-permission android:name="android.permission.VIBRATE" />
 
     <application
-        android:label="geezus"
+        android:label="Geezus"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

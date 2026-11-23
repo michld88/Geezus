@@ -1,26 +1,71 @@
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
+import 'app_button.dart';
 
-/// STUB EmptyState — implementasi penuh dikerjakan Orang 2.
-/// Dipakai di run_screen ketika riwayat lari kosong.
+/// Ilustrasi "belum ada data". Dipakai di run_screen (riwayat kosong)
+/// dan exercise_screen (gagal memuat / hasil pencarian kosong).
+///
+/// Modul II-14: memakai Image.asset dengan errorBuilder supaya tidak
+/// muncul kotak merah kalau aset hilang.
 class EmptyState extends StatelessWidget {
-  final String message;
-  const EmptyState({super.key, this.message = 'Belum ada data'});
+  final String title;
+  final String? subtitle;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+
+  const EmptyState({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.actionLabel,
+    this.onAction,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.inbox, size: 64, color: AppColors.textMuted),
-          const SizedBox(height: 12),
-          Text(
-            message,
-            style: const TextStyle(color: AppColors.textMuted, fontSize: 14),
-            textAlign: TextAlign.center,
-          ),
-        ],
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Image.asset(
+              'assets/images/empty_state.png',
+              height: 140,
+              errorBuilder: (context, error, stackTrace) => const Icon(
+                Icons.inbox_outlined,
+                size: 96,
+                color: AppColors.textMuted,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: AppColors.textMain,
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            if (subtitle != null) ...[
+              const SizedBox(height: 6),
+              Text(
+                subtitle!,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: AppColors.textMuted, fontSize: 13),
+              ),
+            ],
+            if (actionLabel != null && onAction != null) ...[
+              const SizedBox(height: 20),
+              AppButton(
+                label: actionLabel!,
+                onPressed: onAction,
+                icon: Icons.refresh,
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }

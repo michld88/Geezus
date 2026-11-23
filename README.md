@@ -17,7 +17,10 @@ dart run build_runner build --delete-conflicting-outputs
 flutter run
 ```
 
-> **Catatan:** Android `minSdk` harus `23` di `android/app/build.gradle.kts`.
+> **Catatan:** Android `minSdk` minimal `23`. Proyek ini memakai `flutter.minSdkVersion`
+> (bawaan Flutter 3.47 = 24), jadi sudah memenuhi syarat — tidak perlu diubah.
+> `isCoreLibraryDesugaringEnabled = true` **wajib** menyala karena `flutter_local_notifications`
+> membutuhkannya; kalau dimatikan, `flutter run` akan gagal dengan error desugaring.
 
 ---
 
@@ -80,6 +83,36 @@ flutter run
 | **Screen** | Login, Run, AddRun, Profile | Exercise, ExerciseDetail, Nearby, Guide, RunDetail |
 | **Modul** | I, III, IV, VI | II, III, V, VII |
 | **Layanan** | AuthService, PrefsService, Hive | ApiService, LocationService, NotificationService |
+
+---
+
+## Catatan Pengujian di HP Fisik
+
+Beberapa fitur Modul VII **tidak bisa diverifikasi di emulator**. Lakukan di HP Android asli:
+
+| Fitur | Langkah uji | Hasil yang diharapkan |
+|---|---|---|
+| Notifikasi langsung | Tab **Nearby** → tombol *Kirim Notifikasi Sekarang* | Notifikasi muncul di shade, ada suara + getar |
+| Notifikasi terjadwal | Tab **Nearby** → *Jadwalkan Pengingat* → pilih waktu 2 menit ke depan | Notifikasi muncul tepat waktu (emulator sering menolak exact alarm) |
+| Izin lokasi | Buka tab **Nearby** pertama kali | Dialog izin muncul; kalau ditolak, tampil pesan + tombol coba lagi (bukan crash) |
+| GPS mati | Matikan Location di setelan HP, lalu buka **Nearby** | Muncul pesan "Aktifkan GPS" + tombol buka setelan |
+| Tanpa internet | Mode pesawat → buka tab **Latihan** | Tampil banner peringatan + data cadangan dari `assets/data/exercises_fallback.json` (bukan layar kosong) |
+| Izin exact alarm | Android 12+ → Setelan → Aplikasi → Geezus → Alarm & pengingat | Kalau dimatikan, pengingat tetap dijadwalkan memakai mode inexact |
+
+> Notifikasi **hanya** bisa dijadwalkan bila izin `POST_NOTIFICATIONS` (Android 13+) dan
+> `SCHEDULE_EXACT_ALARM` (Android 12+) sudah diberikan.
+
+---
+
+## Troubleshooting Singkat
+
+| Gejala | Penyebab | Solusi |
+|---|---|---|
+| `SocketException` saat buka Latihan | Tidak ada internet / `INTERNET` permission hilang | Nyalakan internet; pastikan permission ada di `src/main/AndroidManifest.xml` |
+| Daftar latihan kosong terus | `wger.de` lambat atau membatasi request | Tunggu, tekan *Coba Lagi*, atau cek banner fallback |
+| `Unsupported operation: Platform._operatingSystem` | Fitur GPS/notifikasi dijalankan di web/desktop | Jalankan di Android (`flutter run -d <device>`) |
+| Notifikasi tidak muncul | Izin notifikasi belum diberikan | Setelan HP → Aplikasi → Geezus → Notifikasi → izinkan |
+| Adapter Hive tidak ditemukan | `workout_run.g.dart` belum di-generate | `dart run build_runner build --delete-conflicting-outputs` |
 
 ---
 

@@ -218,6 +218,10 @@ dependencies {
 
 **Tambahkan di dalam `<manifest>` (sebelum `<application>`):**
 ```xml
+<!-- Internet — Modul V. WAJIB di manifest UTAMA, bukan hanya src/debug.
+     Tanpa ini APK release tidak bisa request wger.de (SocketException). -->
+<uses-permission android:name="android.permission.INTERNET" />
+
 <!-- Lokasi (Modul VII) -->
 <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
@@ -230,6 +234,11 @@ dependencies {
 <uses-permission android:name="android.permission.VIBRATE" />
 <uses-permission android:name="android.permission.WAKE_LOCK" />
 ```
+
+> **Kenapa `INTERNET` ditaruh di manifest utama?** Flutter hanya menaruh permission
+> `INTERNET` di `android/app/src/debug/AndroidManifest.xml` (untuk hot reload). APK yang
+> kamu `flutter build apk --release` **tidak** mendapatkannya, sehingga semua panggilan
+> `http` gagal. Selalu tambahkan juga di `src/main/AndroidManifest.xml`.
 
 **Tambahkan di dalam `<application>` (sebagai child, sejajar `<activity>`):**
 ```xml
@@ -445,36 +454,90 @@ dan `404` → `throw Exception('Latihan tidak ditemukan')`.
 
 **Isi wajib:** persis dokumen induk §5.8.
 
+> ### ⚠️ WAJIB DIBACA — versi 23 memakai **NAMED PARAMETER**
+> `flutter_local_notifications: ^23.x` **sudah tidak memakai positional parameter**.
+> Contoh lama di Stack Overflow / tutorial YouTube (`plugin.show(1, 'a', 'b', details)`)
+> akan **gagal compile**. Semua argumen wajib ditulis sebagai named argument.
+> Tabel perbandingan ada di akhir bagian ini.
+
 **`init()` — urutan yang benar (jangan dibalik):**
 ```dart
-1. tz.initializeTimeZones();
+1. tzdata.initializeTimeZones();                       // import 'package:timezone/data/latest_all.dart' as tzdata
 2. tz.setLocalLocation(tz.getLocation('Asia/Jakarta'));
 3. const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
-4. const iosInit = DarwinInitializationSettings();
-5. await plugin.initialize(
-       InitializationSettings(android: androidInit, iOS: iosInit));
-6. await plugin
-       .resolvePlatformSpecificImplementation<
-           AndroidFlutterLocalNotificationsPlugin>()
-       ?.requestNotificationsPermission();
-7. buat AndroidNotificationChannel('geezus_channel', 'Pengingat Geezus',
-       importance: Importance.max, playSound: true)
-8. await androidImpl.createNotificationChannel(channel)
+4. const darwinInit = DarwinInitializationSettings(
+       requestAlertPermission: false,
+       requestBadgePermission: false,
+       requestSoundPermission: false,
+   );                                                  // izin diminta manual di langkah 6
+5. await _plugin.initialize(
+       settings: const InitializationSettings(
+         android: androidInit,
+         iOS: darwinInit,
+       ),
+   );                                                  // ← `settings:` NAMED
+6. await _android?.requestNotificationsPermission();   // Android 13+
+7. const channel = AndroidNotificationChannel(
+       'geezus_channel', 'Pengingat Geezus',
+       description: 'Pengingat jadwal latihan dan info lokasi',
+       importance: Importance.max, playSound: true, enableVibration: true);
+8. await _android?.createNotificationChannel(channel);
+9. _initialized = true;                                // guard: init() dipanggil sekali saja
 ```
 
-**`showInstantNotification`:** pakai `NotificationDetails` dengan `AndroidNotificationDetails`
-dari channel `geezus_channel`, `priority: Priority.high`. Lalu `plugin.show(id, title, body, details)`.
-Pakai `id` acak (`DateTime.now().millisecondsSinceEpoch % 100000`) supaya tidak saling menimpa.
+Helper yang dipakai berulang:
+```dart
+AndroidFlutterLocalNotificationsPlugin? get _android =>
+    _plugin.resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin>();
+```
 
-**`scheduleNotification`:** `plugin.zonedSchedule(...)` dengan
-`androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle`,
-`matchDateTimeComponents` tidak dipakai (sekali saja).
+**`showInstantNotification({title, body})`:** ambil `_details` (`NotificationDetails` →
+`AndroidNotificationDetails` dari channel `geezus_channel`, `importance: Importance.max`,
+`priority: Priority.high`, `playSound: true`, `enableVibration: true`), lalu:
+```dart
+final id = DateTime.now().millisecondsSinceEpoch % 100000;
+await _plugin.show(
+  id: id,                       // ← named
+  title: title,                 // ← named
+  body: body,                   // ← named
+  notificationDetails: _details,// ← named (dulu `details:`)
+);
+```
 
-**`cancelNotification(id)`:** `plugin.cancel(id)`.
+**`scheduleNotification({id, title, body, scheduledTime})`:** sebelum menjadwalkan, cek izin
+exact alarm Android 12+:
+```dart
+final canExact = await _android?.canScheduleExactNotifications() ?? false;
+if (!canExact) await _android?.requestExactAlarmsPermission();
+```
+Lalu konversi tanggal: `final scheduled = tz.TZDateTime.from(scheduledTime, tz.local);`
+```dart
+await _plugin.zonedSchedule(
+  id: id,                                          // ← named
+  title: title,                                    // ← named
+  body: body,                                      // ← named
+  scheduledDate: scheduled,                        // ← named (dulu positional ke-4)
+  notificationDetails: _details,                   // ← named (dulu positional ke-5)
+  androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+);                                                 // matchDateTimeComponents TIDAK dipakai (sekali saja)
+```
 
-**Tangani error:** bungkus `scheduleNotification` dengan try-catch. Kalau exact alarm ditolak OS,
-**jangan crash** — tangkap `PlatformException` lalu lempar `Exception` dengan pesan
-`'Izin jadwal notifikasi ditolak'`.
+**`cancelNotification(id)`:** `await _plugin.cancel(id: id);` ← `id:` named.
+
+**Tangani error exact alarm:** sebagian perangkat menolak exact alarm. **Jangan crash** —
+bungkus `zonedSchedule` dengan `try-catch`, lalu di `catch` ulangi pemanggilan yang sama dengan
+`androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle`. Pengingat tetap terkirim
+(mungkin meleset beberapa menit) — lebih baik daripada gagal total.
+
+### Perbandingan API lama vs v23
+
+| Method | API lama (posisional) | API v23 (named) |
+|---|---|---|
+| `initialize` | `initialize(settings, onDidReceiveNotificationResponse: ...)` | `initialize(settings: settings)` |
+| `show` | `show(id, title, body, details)` | `show(id: id, title: title, body: body, notificationDetails: details)` |
+| `zonedSchedule` | `zonedSchedule(id, title, body, at, details, mode)` | `zonedSchedule(id: id, title: title, body: body, scheduledDate: at, notificationDetails: details, androidScheduleMode: mode)` |
+| `cancel` | `cancel(id)` | `cancel(id: id)` |
 
 **Kriteria selesai:**
 - [ ] `showInstantNotification` → notifikasi muncul dalam 1 detik

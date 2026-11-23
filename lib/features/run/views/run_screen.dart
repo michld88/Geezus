@@ -201,7 +201,10 @@ class _RunScreenState extends State<RunScreen> {
                 const SizedBox(height: 8),
 
                 if (runBox.isEmpty)
-                  const EmptyState(message: 'Belum ada catatan lari.\nTekan + untuk mulai mencatat.')
+                  const EmptyState(
+                    title: 'Belum ada catatan lari',
+                    subtitle: 'Tekan tombol + untuk mulai mencatat.',
+                  )
                 else
                   ListView.builder(
                     shrinkWrap: true,
