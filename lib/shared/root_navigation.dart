@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
-import '../features/tracking/views/live_run_screen.dart';
-import '../features/boss_battle/views/boss_battle_screen.dart';
-import '../features/ai_coach/views/ai_coach_screen.dart';
-// import '../features/web3_nft/views/badges_screen.dart'; // Comment
-import '../features/auth/views/profile_screen.dart';
 
+import '../models/user.dart';
+import '../services/prefs_service.dart';
+import '../features/run/views/run_screen.dart';
+import '../features/exercise/views/exercise_screen.dart';
+import '../features/lbs/views/nearby_screen.dart';
+import '../features/profile/views/profile_screen.dart';
+
+/// Navigasi 4 tab bawah. Modul IV: BottomNavigationBar + setState.
+/// Pakai IndexedStack supaya state tab tidak hilang saat pindah tab.
 class RootNavigation extends StatefulWidget {
   const RootNavigation({super.key});
 
@@ -14,37 +18,62 @@ class RootNavigation extends StatefulWidget {
 
 class _RootNavigationState extends State<RootNavigation> {
   int _selectedIndex = 0;
+  User _user = const User(username: '', name: 'Pengguna', email: '');
 
-  // Total ada 4 screen (Indeks 0, 1, 2, 3)
-  final List<Widget> _screens = const [
-    LiveRunScreen(),    // Index 0
-    BossBattleScreen(), // Index 1
-    AiCoachScreen(),    // Index 2
-    ProfileScreen(),     // Index 3 (Profile sekarang di posisi ini)
-  ];
+  @override
+  void initState() {
+    super.initState();
+    _loadUser();
+  }
+
+  Future<void> _loadUser() async {
+    final username = await PrefsService.getUsername() ?? '';
+    if (!mounted) return;
+    setState(() {
+      _user = User(
+        username: username,
+        name: username.isEmpty ? 'Pengguna' : username,
+        email: '',
+      );
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
+    // Susun screens di sini supaya ProfileScreen dapat user terbaru
+    final screens = [
+      const RunScreen(),
+      const ExerciseScreen(),
+      const NearbyScreen(),
+      ProfileScreen(user: _user),
+    ];
+
     return Scaffold(
-      body: _screens[_selectedIndex],
+      body: IndexedStack(
+        index: _selectedIndex,
+        children: screens,
+      ),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _selectedIndex,
-        onTap: (index) {
-          setState(() {
-            _selectedIndex = index;
-          });
-        },
+        onTap: (index) => setState(() => _selectedIndex = index),
         type: BottomNavigationBarType.fixed,
-        backgroundColor: const Color(0xFF1E1E2C),
-        selectedItemColor: const Color(0xFF6C5CE7),
-        unselectedItemColor: Colors.grey,
-        // Total items WAJIB 4 pasang sesuai _screens
         items: const [
-          BottomNavigationBarItem(icon: Icon(Icons.directions_run), label: 'Run'),
-          BottomNavigationBarItem(icon: Icon(Icons.sports_esports), label: 'Boss'),
-          BottomNavigationBarItem(icon: Icon(Icons.psychology), label: 'AI Coach'),
-          // BottomNavigationBarItem(icon: Icon(Icons.military_tech), label: 'Web3 NFT'), // WAJIB DI-COMMENT
-          BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Profile'),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.directions_run),
+            label: 'Run',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.fitness_center),
+            label: 'Latihan',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.place),
+            label: 'Nearby',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.person),
+            label: 'Profile',
+          ),
         ],
       ),
     );

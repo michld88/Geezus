@@ -1,30 +1,49 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:geezus/main.dart';
+import 'package:geezus/core/theme/app_theme.dart';
+import 'package:geezus/core/widgets/app_text_field.dart';
+import 'package:geezus/models/workout_run.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  // Test 1: Tema ter-render tanpa throw
+  testWidgets('AppTheme.dark ter-render tanpa throw', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.dark,
+        home: const Scaffold(),
+      ),
+    );
+    // Kalau sampai di sini berarti tidak ada exception
+    expect(find.byType(Scaffold), findsOneWidget);
+  });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  // Test 2: AppTextField render dengan label
+  testWidgets('AppTextField menampilkan label Username', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.dark,
+        home: const Scaffold(
+          body: Padding(
+            padding: EdgeInsets.all(16),
+            child: AppTextField(label: 'Username'),
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Username'), findsOneWidget);
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  // Test 3: Format pace WorkoutRun 330 detik/km → "5'30\"/km"
+  test('WorkoutRun paceText format 330 detik/km', () {
+    final run = WorkoutRun(
+      id: '1',
+      date: DateTime(2024, 1, 1),
+      distanceKm: 1.0,
+      durationSec: 330, // 330 detik / 1 km = 5'30"
+      steps: 500,
+      workoutType: 'Easy Run',
+    );
+    expect(run.paceText, contains("5'30\""));
   });
 }
