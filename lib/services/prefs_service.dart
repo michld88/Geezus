@@ -3,8 +3,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Service untuk menyimpan session & pengaturan pakai SharedPreferences.
 /// Modul VI: penyimpanan lokal sederhana.
 class PrefsService {
-  static const _keyLoggedIn     = 'is_logged_in';
-  static const _keyUsername     = 'username';
+  static const _keyLoggedIn = 'is_logged_in';
+  static const _keyUsername = 'username';
   static const _keyDistanceUnit = 'distance_unit';
 
   static Future<void> setLoggedIn(bool value) async {

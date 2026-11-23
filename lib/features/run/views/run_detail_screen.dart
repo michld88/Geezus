@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_decorations.dart';
 import '../../../core/widgets/stat_card.dart';
 import '../../../models/workout_run.dart';
 
@@ -16,12 +17,28 @@ class RunDetailScreen extends StatefulWidget {
 
 class _RunDetailScreenState extends State<RunDetailScreen> {
   static const List<String> _dayNames = [
-    'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu',
+    'Senin',
+    'Selasa',
+    'Rabu',
+    'Kamis',
+    'Jumat',
+    'Sabtu',
+    'Minggu',
   ];
 
   static const List<String> _monthNames = [
-    'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+    'Januari',
+    'Februari',
+    'Maret',
+    'April',
+    'Mei',
+    'Juni',
+    'Juli',
+    'Agustus',
+    'September',
+    'Oktober',
+    'November',
+    'Desember',
   ];
 
   String get _dateText {
@@ -76,9 +93,9 @@ class _RunDetailScreenState extends State<RunDetailScreen> {
     await widget.run.delete();
 
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Catatan lari dihapus.')),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Catatan lari dihapus.')));
     Navigator.pop(context);
   }
 
@@ -95,58 +112,72 @@ class _RunDetailScreenState extends State<RunDetailScreen> {
             onPressed: _confirmDelete,
             icon: const Icon(Icons.delete_outline, color: AppColors.danger),
           ),
+          const SizedBox(width: 4),
         ],
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        padding: const EdgeInsets.fromLTRB(18, 4, 18, 32),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Kartu judul
+            // ------------------------------------------------- kartu judul
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppColors.surfaceAlt,
-                borderRadius: BorderRadius.circular(16),
-              ),
+              padding: const EdgeInsets.all(20),
+              decoration: AppDecorations.hero(),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 10, vertical: 5),
+                      horizontal: 11,
+                      vertical: 5,
+                    ),
                     decoration: BoxDecoration(
-                      color: AppColors.primary,
-                      borderRadius: BorderRadius.circular(20),
+                      gradient: AppColors.brandGradient,
+                      borderRadius: BorderRadius.circular(999),
                     ),
                     child: Text(
                       run.workoutType,
                       style: const TextStyle(
-                        fontSize: 11,
+                        fontSize: 10.5,
+                        letterSpacing: 0.4,
                         color: Colors.white,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 14),
                   Text(
                     _dateText,
                     style: const TextStyle(
                       color: AppColors.textMain,
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.4,
+                      height: 1.3,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    '${run.distanceText}  ·  ${run.paceText}',
+                    style: const TextStyle(
+                      color: AppColors.textMuted,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 14),
+
+            // ---------------------------------------------- 4 statistik
             Row(
               children: [
                 Expanded(
                   child: StatCard(
-                    label: 'JARAK',
+                    label: 'Jarak',
                     value: run.distanceText.split(' ').first,
                     unit: run.distanceText.split(' ').last,
                     icon: Icons.route,
@@ -155,10 +186,11 @@ class _RunDetailScreenState extends State<RunDetailScreen> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: StatCard(
-                    label: 'DURASI',
+                    label: 'Durasi',
                     value: _durationText,
                     unit: 'mnt',
                     icon: Icons.timer_outlined,
+                    accent: AppColors.info,
                   ),
                 ),
               ],
@@ -168,31 +200,32 @@ class _RunDetailScreenState extends State<RunDetailScreen> {
               children: [
                 Expanded(
                   child: StatCard(
-                    label: 'PACE',
+                    label: 'Pace',
                     value: run.paceText.split(' ').first,
                     unit: 'per km',
                     icon: Icons.speed,
+                    accent: AppColors.action,
                   ),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: StatCard(
-                    label: 'LANGKAH',
+                    label: 'Langkah',
                     value: run.steps.toString(),
                     unit: 'kali',
                     icon: Icons.directions_walk,
+                    accent: AppColors.warning,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 22),
+
+            // ------------------------------------------------ info teknis
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(14),
-              ),
+              decoration: AppDecorations.card(radius: 16),
               child: Column(
                 children: [
                   _InfoRow(
@@ -201,11 +234,15 @@ class _RunDetailScreenState extends State<RunDetailScreen> {
                     value: _stepsPerMinute,
                   ),
                   const SizedBox(height: 12),
+                  const Divider(),
+                  const SizedBox(height: 12),
                   _InfoRow(
                     icon: Icons.equalizer,
                     label: 'Total langkah',
                     value: '${run.steps}',
                   ),
+                  const SizedBox(height: 12),
+                  const Divider(),
                   const SizedBox(height: 12),
                   _InfoRow(
                     icon: Icons.fingerprint,
@@ -215,12 +252,15 @@ class _RunDetailScreenState extends State<RunDetailScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 26),
             Center(
               child: TextButton.icon(
                 onPressed: () => Navigator.pop(context),
                 icon: const Icon(Icons.arrow_back, size: 18),
                 label: const Text('Kembali ke riwayat'),
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.textMuted,
+                ),
               ),
             ),
           ],
@@ -245,20 +285,30 @@ class _InfoRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(icon, size: 16, color: AppColors.textMuted),
-        const SizedBox(width: 10),
+        Container(
+          width: 28,
+          height: 28,
+          decoration: AppDecorations.iconChip(color: AppColors.textMuted),
+          child: Icon(icon, size: 14, color: AppColors.textMuted),
+        ),
+        const SizedBox(width: 11),
         Expanded(
           child: Text(
             label,
-            style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+            style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5),
           ),
         ),
-        Text(
-          value,
-          style: const TextStyle(
-            color: AppColors.textMain,
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
+        Flexible(
+          child: Text(
+            value,
+            textAlign: TextAlign.right,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: AppColors.textMain,
+              fontSize: 12.5,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
       ],

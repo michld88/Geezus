@@ -46,7 +46,7 @@ class AuthGate extends StatefulWidget {
 
 class _AuthGateState extends State<AuthGate> {
   bool _isChecking = true;
-  bool _isLoggedIn  = false;
+  bool _isLoggedIn = false;
 
   @override
   void initState() {
@@ -58,8 +58,8 @@ class _AuthGateState extends State<AuthGate> {
     final loggedIn = await AuthService.checkSession();
     if (!mounted) return;
     setState(() {
-      _isLoggedIn  = loggedIn;
-      _isChecking  = false;
+      _isLoggedIn = loggedIn;
+      _isChecking = false;
     });
   }
 

@@ -37,7 +37,8 @@ class Exercise {
         break;
       }
     }
-    final picked = english ??
+    final picked =
+        english ??
         (translations.isNotEmpty && translations.first is Map<String, dynamic>
             ? translations.first as Map<String, dynamic>
             : null);

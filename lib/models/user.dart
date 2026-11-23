@@ -14,16 +14,16 @@ class User {
   });
 
   factory User.fromJson(Map<String, dynamic> json) => User(
-        username: json['username'] as String? ?? '',
-        name: json['name'] as String? ?? '',
-        email: json['email'] as String? ?? '',
-        avatarId: json['avatar_id'] as int? ?? 0,
-      );
+    username: json['username'] as String? ?? '',
+    name: json['name'] as String? ?? '',
+    email: json['email'] as String? ?? '',
+    avatarId: json['avatar_id'] as int? ?? 0,
+  );
 
   Map<String, dynamic> toJson() => {
-        'username': username,
-        'name': name,
-        'email': email,
-        'avatar_id': avatarId,
-      };
+    'username': username,
+    'name': name,
+    'email': email,
+    'avatar_id': avatarId,
+  };
 }

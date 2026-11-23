@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+
 import '../theme/app_colors.dart';
+import '../theme/app_decorations.dart';
 import 'app_button.dart';
 
 /// Ilustrasi "belum ada data". Dipakai di run_screen (riwayat kosong)
@@ -29,39 +31,63 @@ class EmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Image.asset(
-              'assets/images/empty_state.png',
-              height: 140,
-              errorBuilder: (context, error, stackTrace) => const Icon(
-                Icons.inbox_outlined,
-                size: 96,
-                color: AppColors.textMuted,
+            // Ilustrasi + lingkaran cahaya di belakangnya.
+            SizedBox(
+              width: 176,
+              height: 176,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Container(
+                    decoration: AppDecorations.glowCircle(
+                      AppColors.primary,
+                      opacity: 0.22,
+                    ),
+                  ),
+                  Image.asset(
+                    'assets/images/empty_state.png',
+                    height: 124,
+                    errorBuilder: (context, error, stackTrace) => const Icon(
+                      Icons.inbox_outlined,
+                      size: 84,
+                      color: AppColors.textMuted,
+                    ),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 10),
             Text(
               title,
               textAlign: TextAlign.center,
               style: const TextStyle(
                 color: AppColors.textMain,
-                fontSize: 15,
-                fontWeight: FontWeight.w600,
+                fontSize: 16,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.3,
               ),
             ),
             if (subtitle != null) ...[
-              const SizedBox(height: 6),
+              const SizedBox(height: 7),
               Text(
                 subtitle!,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.textMuted, fontSize: 13),
+                style: const TextStyle(
+                  color: AppColors.textMuted,
+                  fontSize: 13,
+                  height: 1.5,
+                ),
               ),
             ],
             if (actionLabel != null && onAction != null) ...[
-              const SizedBox(height: 20),
-              AppButton(
-                label: actionLabel!,
-                onPressed: onAction,
-                icon: Icons.refresh,
+              const SizedBox(height: 22),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 240),
+                child: AppButton(
+                  label: actionLabel!,
+                  onPressed: onAction,
+                  icon: Icons.refresh,
+                ),
               ),
             ],
           ],

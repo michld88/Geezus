@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_decorations.dart';
 import '../../../core/widgets/stat_card.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../../core/widgets/empty_state.dart';
@@ -23,14 +24,29 @@ class RunScreen extends StatefulWidget {
 class _RunScreenState extends State<RunScreen> {
   String _unit = 'km';
 
-  // 6 kartu workout library — konten statis aplikasi
+  // 6 kartu workout library - konten statis aplikasi
   static const _library = [
-    {'name': 'Easy Run',  'icon': Icons.directions_walk},
-    {'name': 'Interval',  'icon': Icons.bolt},
+    {'name': 'Easy Run', 'icon': Icons.directions_walk},
+    {'name': 'Interval', 'icon': Icons.bolt},
     {'name': 'Tempo Run', 'icon': Icons.speed},
-    {'name': 'Long Run',  'icon': Icons.route},
-    {'name': 'Recovery',  'icon': Icons.self_improvement},
-    {'name': 'Hill Run',  'icon': Icons.terrain},
+    {'name': 'Long Run', 'icon': Icons.route},
+    {'name': 'Recovery', 'icon': Icons.self_improvement},
+    {'name': 'Hill Run', 'icon': Icons.terrain},
+  ];
+
+  static const _months = [
+    'JAN',
+    'FEB',
+    'MAR',
+    'APR',
+    'MEI',
+    'JUN',
+    'JUL',
+    'AGU',
+    'SEP',
+    'OKT',
+    'NOV',
+    'DES',
   ];
 
   @override
@@ -42,6 +58,14 @@ class _RunScreenState extends State<RunScreen> {
   Future<void> _loadUnit() async {
     final unit = await PrefsService.getDistanceUnit();
     if (mounted) setState(() => _unit = unit);
+  }
+
+  String get _greeting {
+    final h = DateTime.now().hour;
+    if (h < 11) return 'Selamat pagi';
+    if (h < 15) return 'Selamat siang';
+    if (h < 19) return 'Selamat sore';
+    return 'Selamat malam';
   }
 
   /// Hitung total jarak dari Hive box
@@ -60,7 +84,7 @@ class _RunScreenState extends State<RunScreen> {
     int totalDur = 0;
     for (final run in box.values) {
       totalDist += run.distanceKm;
-      totalDur  += run.durationSec;
+      totalDur += run.durationSec;
     }
     if (totalDist <= 0) return "0'00\"";
     final secPerKm = (totalDur / totalDist).round();
@@ -85,7 +109,10 @@ class _RunScreenState extends State<RunScreen> {
               box.deleteAt(index);
               Navigator.pop(ctx);
             },
-            child: const Text('Hapus', style: TextStyle(color: AppColors.danger)),
+            child: const Text(
+              'Hapus',
+              style: TextStyle(color: AppColors.danger),
+            ),
           ),
         ],
       ),
@@ -95,19 +122,36 @@ class _RunScreenState extends State<RunScreen> {
   @override
   Widget build(BuildContext context) {
     final box = Hive.box<WorkoutRun>(kRunsBox);
+    final now = DateTime.now();
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Geezus'),
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 24,
+              height: 24,
+              decoration: BoxDecoration(
+                gradient: AppColors.brandGradient,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Icon(Icons.bolt, size: 15, color: Colors.white),
+            ),
+            const SizedBox(width: 10),
+            const Text('Geezus'),
+          ],
+        ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.menu_book),
+            icon: const Icon(Icons.menu_book_outlined),
             tooltip: 'Panduan',
             onPressed: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const GuideScreen()),
             ),
           ),
+          const SizedBox(width: 4),
         ],
       ),
       body: ValueListenableBuilder<Box<WorkoutRun>>(
@@ -119,11 +163,94 @@ class _RunScreenState extends State<RunScreen> {
               : totalDist.toStringAsFixed(2);
 
           return SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(18, 6, 18, 96),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // 3 StatCard berdampingan — Modul II
+                // ---------------------------------------------------- hero
+                Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: AppDecorations.hero(),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              _greeting.toUpperCase(),
+                              style: const TextStyle(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 1.4,
+                                color: AppColors.primaryLight,
+                              ),
+                            ),
+                            const SizedBox(height: 9),
+                            const Text(
+                              'Siap lari hari ini?',
+                              style: TextStyle(
+                                fontSize: 21,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: -0.7,
+                                height: 1.15,
+                                color: AppColors.textMain,
+                              ),
+                            ),
+                            const SizedBox(height: 7),
+                            const Text(
+                              'Catat sesimu, lihat progresnya.',
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                height: 1.4,
+                                color: AppColors.textMuted,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      // Blok tanggal
+                      Container(
+                        width: 50,
+                        padding: const EdgeInsets.symmetric(vertical: 9),
+                        decoration: BoxDecoration(
+                          color: AppColors.surfaceHigh.withValues(alpha: 0.55),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: AppColors.border),
+                        ),
+                        child: Column(
+                          children: [
+                            Text(
+                              '${now.day}',
+                              style: const TextStyle(
+                                fontSize: 19,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: -0.8,
+                                height: 1.1,
+                                color: AppColors.textMain,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              _months[now.month - 1],
+                              style: const TextStyle(
+                                fontSize: 9,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 1.2,
+                                color: AppColors.textDim,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 18),
+
+                // ---------------------------- 3 StatCard berdampingan (Modul II)
                 Row(
                   children: [
                     Expanded(
@@ -134,31 +261,32 @@ class _RunScreenState extends State<RunScreen> {
                         icon: Icons.straighten,
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 10),
                     Expanded(
                       child: StatCard(
                         label: 'Total Sesi',
                         value: '${runBox.length}',
                         unit: 'sesi',
-                        icon: Icons.flag,
+                        icon: Icons.flag_outlined,
+                        accent: AppColors.action,
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 10),
                     Expanded(
                       child: StatCard(
                         label: 'Rata Pace',
                         value: _avgPace(runBox),
                         unit: '/km',
-                        icon: Icons.timer,
+                        icon: Icons.timer_outlined,
+                        accent: AppColors.info,
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 26),
 
-                // Library latihan statis — Modul II GridView.builder
+                // ------------------------ Library latihan (GridView.builder)
                 const SectionHeader(title: 'Library Latihan'),
-                const SizedBox(height: 8),
                 GridView.builder(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
@@ -166,27 +294,40 @@ class _RunScreenState extends State<RunScreen> {
                     crossAxisCount: 2,
                     mainAxisSpacing: 10,
                     crossAxisSpacing: 10,
-                    childAspectRatio: 2.5,
+                    childAspectRatio: 2.45,
                   ),
                   itemCount: _library.length,
                   itemBuilder: (_, i) {
                     final item = _library[i];
                     return Container(
-                      decoration: BoxDecoration(
-                        color: AppColors.surfaceAlt,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      padding: const EdgeInsets.symmetric(horizontal: 11),
+                      decoration: AppDecorations.card(radius: 14),
                       child: Row(
                         children: [
-                          Icon(item['icon'] as IconData, color: AppColors.primary, size: 20),
-                          const SizedBox(width: 8),
-                          Text(
-                            item['name'] as String,
-                            style: const TextStyle(
-                              color: AppColors.textMain,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
+                          Container(
+                            width: 30,
+                            height: 30,
+                            decoration: AppDecorations.iconChip(
+                              color: AppColors.primaryLight,
+                            ),
+                            child: Icon(
+                              item['icon'] as IconData,
+                              color: AppColors.primaryLight,
+                              size: 16,
+                            ),
+                          ),
+                          const SizedBox(width: 9),
+                          Expanded(
+                            child: Text(
+                              item['name'] as String,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: AppColors.textMain,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: -0.1,
+                              ),
                             ),
                           ),
                         ],
@@ -194,12 +335,13 @@ class _RunScreenState extends State<RunScreen> {
                     );
                   },
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 26),
 
-                // Riwayat lari — Modul VI ValueListenableBuilder
-                const SectionHeader(title: 'Riwayat Lari'),
-                const SizedBox(height: 8),
-
+                // --------------------- Riwayat (ValueListenableBuilder Modul VI)
+                SectionHeader(
+                  title: 'Riwayat Lari',
+                  actionLabel: runBox.isEmpty ? null : '${runBox.length}',
+                ),
                 if (runBox.isEmpty)
                   const EmptyState(
                     title: 'Belum ada catatan lari',
@@ -212,66 +354,80 @@ class _RunScreenState extends State<RunScreen> {
                     itemCount: runBox.length,
                     itemBuilder: (_, index) {
                       final run = runBox.getAt(index)!;
-                      return ListTile(
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 0,
-                          vertical: 2,
-                        ),
-                        leading: Container(
-                          width: 44,
-                          height: 44,
-                          decoration: BoxDecoration(
-                            color: AppColors.surfaceAlt,
-                            borderRadius: BorderRadius.circular(10),
+                      return Container(
+                        margin: const EdgeInsets.only(bottom: 10),
+                        decoration: AppDecorations.card(radius: 16),
+                        child: ListTile(
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
                           ),
-                          child: const Icon(
-                            Icons.directions_run,
-                            color: AppColors.primary,
-                            size: 22,
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 4,
                           ),
-                        ),
-                        title: Text(
-                          run.workoutType,
-                          style: const TextStyle(
-                            color: AppColors.textMain,
-                            fontWeight: FontWeight.w600,
+                          leading: Container(
+                            width: 42,
+                            height: 42,
+                            decoration: AppDecorations.iconChip(
+                              color: AppColors.primaryLight,
+                              radius: 12,
+                            ),
+                            child: const Icon(
+                              Icons.directions_run,
+                              color: AppColors.primaryLight,
+                              size: 20,
+                            ),
                           ),
-                        ),
-                        subtitle: Text(
-                          '${run.distanceText} · ${run.paceText}',
-                          style: const TextStyle(
-                            color: AppColors.textMuted,
-                            fontSize: 12,
+                          title: Text(
+                            run.workoutType,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: AppColors.textMain,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: -0.2,
+                            ),
                           ),
-                        ),
-                        trailing: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            IconButton(
-                              icon: const Icon(Icons.edit, size: 18, color: AppColors.textMuted),
-                              onPressed: () => Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => AddRunScreen(
-                                    existingRun: run,
-                                    index: index,
-                                  ),
+                          subtitle: Padding(
+                            padding: const EdgeInsets.only(top: 3),
+                            child: Text(
+                              '${run.distanceText}  ·  ${run.paceText}',
+                              style: const TextStyle(
+                                color: AppColors.textMuted,
+                                fontSize: 11.5,
+                                height: 1.3,
+                              ),
+                            ),
+                          ),
+                          trailing: IconButton(
+                            icon: const Icon(
+                              Icons.edit_outlined,
+                              size: 18,
+                              color: AppColors.textDim,
+                            ),
+                            onPressed: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => AddRunScreen(
+                                  existingRun: run,
+                                  index: index,
                                 ),
                               ),
                             ),
-                          ],
-                        ),
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => RunDetailScreen(run: run),
                           ),
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => RunDetailScreen(run: run),
+                            ),
+                          ),
+                          onLongPress: () =>
+                              _confirmDelete(context, runBox, index),
                         ),
-                        onLongPress: () => _confirmDelete(context, runBox, index),
                       );
                     },
                   ),
-                const SizedBox(height: 80),
               ],
             ),
           );
@@ -279,6 +435,10 @@ class _RunScreenState extends State<RunScreen> {
       ),
       floatingActionButton: FloatingActionButton(
         backgroundColor: AppColors.primary,
+        foregroundColor: Colors.white,
+        elevation: 0,
+        highlightElevation: 0,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         onPressed: () => Navigator.push(
           context,
           MaterialPageRoute(builder: (_) => const AddRunScreen()),

@@ -35,7 +35,46 @@ flutter run
 
 ## Screenshot
 
-> *(Tambahkan screenshot setelah aplikasi berjalan di device/emulator)*
+Diambil dari build web (`flutter build web`) dengan viewport 390×844 — layout identik
+dengan Android.
+
+| Login | Run | Latihan |
+|---|---|---|
+| ![Login](screenshots/1-login.png) | ![Run](screenshots/2-run.png) | ![Latihan](screenshots/3-latihan.png) |
+
+| Nearby | Profil |
+|---|---|
+| ![Nearby](screenshots/4-nearby.png) | ![Profil](screenshots/5-profile.png) |
+
+> Di build web, gambar latihan tidak muncul karena CORS `/media/` wger.de. Di Android
+> gambar tampil normal.
+
+---
+
+## Tampilan (Design System)
+
+UI memakai gaya **athletic dark**: latar `#0A0A0F`, permukaan berlapis, garis rambut 8%
+putih sebagai pengganti bayangan tebal, radius 14–24, dan satu warna aksen gradien ungu.
+
+| File | Isi |
+|---|---|
+| `lib/core/theme/app_colors.dart` | semua token warna + 4 gradien |
+| `lib/core/theme/app_decorations.dart` | `card()`, `hero()`, `iconChip()`, `pill()`, `glowFor()` |
+| `lib/core/theme/app_theme.dart` | tema global (AppBar, input, tombol, dialog, SnackBar, nav bar) |
+
+Aturan singkat (lengkap di `PEMBAGIAN_TUGAS.md` §14):
+
+1. Jangan tulis `Color(0xFF…)` di `lib/features/` — ambil dari `AppColors`.
+2. Jangan bikin `BoxDecoration` kartu manual — pakai `AppDecorations`.
+3. Untuk teks aksen pakai `AppColors.primaryLight`, bukan `primary` (kontras).
+
+Pratinjau cepat tanpa HP:
+
+```bash
+flutter build web --release
+py -3 -m http.server 8099 --directory build/web
+# buka http://localhost:8099 lalu login budi123 / password123
+```
 
 ---
 

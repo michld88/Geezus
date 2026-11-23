@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_decorations.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../models/exercise.dart';
 import '../../../services/api_service.dart';
@@ -82,9 +83,11 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
     if (_query.trim().isEmpty) return _all;
     final q = _query.toLowerCase();
     return _all
-        .where((e) =>
-            e.name.toLowerCase().contains(q) ||
-            e.category.toLowerCase().contains(q))
+        .where(
+          (e) =>
+              e.name.toLowerCase().contains(q) ||
+              e.category.toLowerCase().contains(q),
+        )
         .toList();
   }
 
@@ -99,40 +102,104 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
             onPressed: _isLoading ? null : _fetch,
             icon: const Icon(Icons.refresh),
           ),
+          const SizedBox(width: 4),
         ],
       ),
       body: Column(
         children: [
+          // ---------------------------------------------------- kolom pencarian
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            padding: const EdgeInsets.fromLTRB(18, 4, 18, 10),
             child: TextField(
               controller: _searchController,
               onChanged: (val) => setState(() => _query = val),
+              style: const TextStyle(
+                fontSize: 14,
+                color: AppColors.textMain,
+                fontWeight: FontWeight.w500,
+              ),
+              cursorColor: AppColors.primaryLight,
+              cursorWidth: 1.6,
               decoration: InputDecoration(
-                hintText: 'Cari latihan atau kategori...',
-                prefixIcon: const Icon(Icons.search, size: 20),
+                hintText: 'Cari latihan atau kategori…',
+                hintStyle: const TextStyle(
+                  color: AppColors.textDim,
+                  fontSize: 13.5,
+                ),
+                filled: true,
+                fillColor: AppColors.surface,
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 14,
+                ),
+                prefixIcon: const Icon(
+                  Icons.search,
+                  size: 19,
+                  color: AppColors.textDim,
+                ),
                 suffixIcon: _query.isEmpty
                     ? null
                     : IconButton(
-                        icon: const Icon(Icons.close, size: 18),
+                        icon: const Icon(Icons.close, size: 17),
+                        color: AppColors.textDim,
                         onPressed: () {
                           _searchController.clear();
                           setState(() => _query = '');
                         },
                       ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  borderSide: const BorderSide(color: AppColors.border),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  borderSide: const BorderSide(color: AppColors.borderStrong),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  borderSide: const BorderSide(
+                    color: AppColors.primaryLight,
+                    width: 1.6,
+                  ),
+                ),
               ),
             ),
           ),
+
+          // --------------------------------- banner mode offline (Modul V)
           if (_fromFallback)
-            Container(
-              width: double.infinity,
-              color: AppColors.surfaceAlt,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-              child: const Text(
-                'Menampilkan data cadangan (offline)',
-                style: TextStyle(color: AppColors.warning, fontSize: 12),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 0, 18, 10),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
+                decoration: AppDecorations.pill(color: AppColors.warning),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.cloud_off_outlined,
+                      size: 16,
+                      color: AppColors.warning,
+                    ),
+                    const SizedBox(width: 8),
+                    const Expanded(
+                      child: Text(
+                        'Menampilkan data cadangan (offline)',
+                        style: TextStyle(
+                          color: AppColors.warning,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
+
           Expanded(child: _buildBody()),
         ],
       ),
@@ -142,7 +209,13 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
   /// 4 keadaan: loading → error → kosong → ada data.
   Widget _buildBody() {
     if (_isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(
+        child: SizedBox(
+          width: 30,
+          height: 30,
+          child: CircularProgressIndicator(strokeWidth: 2.4),
+        ),
+      );
     }
 
     if (_error != null) {
@@ -167,10 +240,30 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
       );
     }
 
-    return ListView.builder(
-      padding: const EdgeInsets.only(bottom: 24),
-      itemCount: items.length,
-      itemBuilder: (context, index) => _ExerciseTile(exercise: items[index]),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+          child: Text(
+            '${items.length} LATIHAN',
+            style: const TextStyle(
+              fontSize: 9.5,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1.2,
+              color: AppColors.textDim,
+            ),
+          ),
+        ),
+        Expanded(
+          child: ListView.builder(
+            padding: const EdgeInsets.fromLTRB(18, 0, 18, 24),
+            itemCount: items.length,
+            itemBuilder: (context, index) =>
+                _ExerciseTile(exercise: items[index]),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -182,93 +275,112 @@ class _ExerciseTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-      leading: ClipRRect(
-        borderRadius: BorderRadius.circular(8),
-        child: SizedBox(
-          width: 60,
-          height: 60,
-          child: exercise.hasImage
-              ? Image.network(
-                  exercise.imageUrl,
-                  fit: BoxFit.cover,
-                  loadingBuilder: (context, child, progress) {
-                    if (progress == null) return child;
-                    return Container(
-                      color: AppColors.surface,
-                      child: const Center(
-                        child: SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      decoration: AppDecorations.card(radius: AppDecorations.radiusMd),
+      child: ListTile(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppDecorations.radiusMd),
+        ),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        leading: ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: SizedBox(
+            width: 58,
+            height: 58,
+            child: exercise.hasImage
+                ? Image.network(
+                    exercise.imageUrl,
+                    fit: BoxFit.cover,
+                    loadingBuilder: (context, child, progress) {
+                      if (progress == null) return child;
+                      return Container(
+                        color: AppColors.surfaceHigh,
+                        child: const Center(
+                          child: SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
                         ),
-                      ),
-                    );
-                  },
-                  errorBuilder: (context, error, stackTrace) => Container(
-                    color: AppColors.surface,
-                    child: const Icon(Icons.fitness_center,
-                        size: 24, color: AppColors.textMuted),
-                  ),
-                )
-              : Container(
-                  color: AppColors.surface,
-                  child: const Icon(Icons.fitness_center,
-                      size: 24, color: AppColors.textMuted),
-                ),
-        ),
-      ),
-      title: Text(
-        exercise.name,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: const TextStyle(
-          color: AppColors.textMain,
-          fontWeight: FontWeight.w600,
-          fontSize: 14,
-        ),
-      ),
-      subtitle: Padding(
-        padding: const EdgeInsets.only(top: 4),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-              decoration: BoxDecoration(
-                color: AppColors.surfaceAlt,
-                borderRadius: BorderRadius.circular(4),
-              ),
-              child: Text(
-                exercise.category,
-                style: const TextStyle(
-                    fontSize: 10, color: AppColors.primary),
-              ),
-            ),
-            if (exercise.muscles.isNotEmpty) ...[
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  exercise.muscles.take(2).join(', '),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                      fontSize: 11, color: AppColors.textMuted),
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
-      trailing: const Icon(Icons.chevron_right, color: AppColors.textMuted),
-      onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => ExerciseDetailScreen(exerciseId: exercise.id),
+                      );
+                    },
+                    errorBuilder: (context, error, stackTrace) =>
+                        _placeholder(),
+                  )
+                : _placeholder(),
           ),
-        );
-      },
+        ),
+        title: Text(
+          exercise.name,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            color: AppColors.textMain,
+            fontWeight: FontWeight.w600,
+            fontSize: 13.5,
+            letterSpacing: -0.1,
+          ),
+        ),
+        subtitle: Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: AppDecorations.pill(),
+                child: Text(
+                  exercise.category,
+                  style: const TextStyle(
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.3,
+                    color: AppColors.primaryLight,
+                  ),
+                ),
+              ),
+              if (exercise.muscles.isNotEmpty) ...[
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    exercise.muscles.take(2).join(', '),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 10.5,
+                      color: AppColors.textDim,
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+        trailing: const Icon(
+          Icons.chevron_right,
+          color: AppColors.textDim,
+          size: 20,
+        ),
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => ExerciseDetailScreen(exerciseId: exercise.id),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _placeholder() {
+    return Container(
+      decoration: AppDecorations.iconChip(color: AppColors.primaryLight),
+      child: const Icon(
+        Icons.fitness_center,
+        size: 22,
+        color: AppColors.primaryLight,
+      ),
     );
   }
 }

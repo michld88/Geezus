@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_decorations.dart';
 
 /// Panduan singkat sebelum lari.
 ///
@@ -62,38 +63,90 @@ class GuideScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Panduan')),
       body: ListView(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        children: _items
-            .map(
-              (item) => ListTile(
+        padding: const EdgeInsets.fromLTRB(18, 6, 18, 28),
+        children: [
+          // Header ringkas di atas daftar.
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: AppDecorations.hero(),
+            child: Row(
+              children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: AppDecorations.iconChip(
+                    color: AppColors.primaryLight,
+                  ),
+                  child: const Icon(
+                    Icons.menu_book_outlined,
+                    size: 18,
+                    color: AppColors.primaryLight,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                const Expanded(
+                  child: Text(
+                    '9 kebiasaan kecil yang bikin lari lebih aman dan '
+                    'lebih konsisten.',
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      height: 1.45,
+                      color: AppColors.textMuted,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          ..._items.map(
+            (item) => Container(
+              margin: const EdgeInsets.only(bottom: 10),
+              decoration: AppDecorations.card(radius: 16),
+              child: ListTile(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
                 leading: Container(
                   width: 38,
                   height: 38,
-                  decoration: BoxDecoration(
-                    color: AppColors.surfaceAlt,
-                    borderRadius: BorderRadius.circular(10),
+                  decoration: AppDecorations.iconChip(
+                    color: AppColors.primaryLight,
                   ),
-                  child: Icon(item.icon, size: 19, color: AppColors.primary),
+                  child: Icon(
+                    item.icon,
+                    size: 19,
+                    color: AppColors.primaryLight,
+                  ),
                 ),
                 title: Text(
                   item.title,
                   style: const TextStyle(
                     color: AppColors.textMain,
-                    fontSize: 14,
+                    fontSize: 13.5,
                     fontWeight: FontWeight.w600,
+                    letterSpacing: -0.1,
                   ),
                 ),
-                subtitle: Text(
-                  item.subtitle,
-                  style: const TextStyle(
-                    color: AppColors.textMuted,
-                    fontSize: 12,
-                    height: 1.4,
+                subtitle: Padding(
+                  padding: const EdgeInsets.only(top: 3),
+                  child: Text(
+                    item.subtitle,
+                    style: const TextStyle(
+                      color: AppColors.textMuted,
+                      fontSize: 11.5,
+                      height: 1.45,
+                    ),
                   ),
                 ),
               ),
-            )
-            .toList(),
+            ),
+          ),
+        ],
       ),
     );
   }

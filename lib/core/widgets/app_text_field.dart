@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+
 import '../theme/app_colors.dart';
+import '../theme/app_decorations.dart';
 
 /// Input teks reusable. Dipakai di login dan form tambah lari.
 /// [hasError] = true → border berubah merah (styling dinamis Modul III).
@@ -29,14 +31,12 @@ class AppTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Border merah kalau hasError, pakai primary kalau normal
-    final errorBorder = OutlineInputBorder(
-      borderRadius: const BorderRadius.all(Radius.circular(12)),
-      borderSide: const BorderSide(color: AppColors.danger, width: 1.5),
-    );
-    final normalBorder = OutlineInputBorder(
-      borderRadius: const BorderRadius.all(Radius.circular(12)),
-      borderSide: BorderSide.none,
+    final radius = BorderRadius.circular(AppDecorations.radiusMd);
+    final accent = hasError ? AppColors.danger : AppColors.primaryLight;
+
+    OutlineInputBorder border(Color color, double width) => OutlineInputBorder(
+      borderRadius: radius,
+      borderSide: BorderSide(color: color, width: width),
     );
 
     return TextFormField(
@@ -45,21 +45,51 @@ class AppTextField extends StatelessWidget {
       keyboardType: keyboardType,
       validator: validator,
       onChanged: onChanged,
-      style: const TextStyle(color: AppColors.textMain),
+      cursorColor: AppColors.primaryLight,
+      cursorWidth: 1.6,
+      style: const TextStyle(
+        fontSize: 14.5,
+        color: AppColors.textMain,
+        fontWeight: FontWeight.w500,
+      ),
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,
-        prefixIcon: icon != null ? Icon(icon, color: AppColors.textMuted) : null,
-        // Styling dinamis: hasError mengubah warna border
-        enabledBorder: hasError ? errorBorder : normalBorder,
-        focusedBorder: hasError
-            ? errorBorder
-            : OutlineInputBorder(
-                borderRadius: const BorderRadius.all(Radius.circular(12)),
-                borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+        filled: true,
+        fillColor: AppColors.surface,
+        isDense: false,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 18,
+          vertical: 18,
+        ),
+        labelStyle: const TextStyle(color: AppColors.textMuted, fontSize: 14),
+        floatingLabelStyle: TextStyle(
+          color: accent,
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+        ),
+        hintStyle: const TextStyle(color: AppColors.textDim, fontSize: 13.5),
+        prefixIcon: icon == null
+            ? null
+            : Icon(
+                icon,
+                size: 19,
+                color: hasError ? accent : AppColors.textDim,
               ),
-        errorBorder: errorBorder,
-        focusedErrorBorder: errorBorder,
+        prefixIconConstraints: const BoxConstraints(minWidth: 46, minHeight: 0),
+        // Styling dinamis: hasError mengubah warna border
+        enabledBorder: border(
+          hasError ? AppColors.danger : AppColors.borderStrong,
+          1,
+        ),
+        focusedBorder: border(accent, 1.6),
+        errorBorder: border(AppColors.danger, 1.2),
+        focusedErrorBorder: border(AppColors.danger, 1.6),
+        errorStyle: const TextStyle(
+          color: AppColors.danger,
+          fontSize: 11.5,
+          fontWeight: FontWeight.w500,
+        ),
       ),
     );
   }

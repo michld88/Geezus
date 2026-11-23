@@ -1,6 +1,6 @@
 # GEEZUS — DOKUMEN INDUK PROYEK
 
-> **Status dokumen:** v3.1 · **Sumber kebenaran tunggal (single source of truth)**
+> **Status dokumen:** v3.2 · **Sumber kebenaran tunggal (single source of truth)**
 > **Dibaca oleh:** Orang 1, Orang 2, dan AI agent masing-masing
 > **Jangan diubah tanpa kesepakatan kedua pihak.** Kalau ada yang perlu diubah, ubah di sini dulu, baru di file tugas.
 
@@ -183,6 +183,7 @@ geezus/
 │   ├── core/
 │   │   ├── theme/
 │   │   │   ├── app_colors.dart                    [O1]
+│   │   │   ├── app_decorations.dart               [O1 · v3.2]
 │   │   │   └── app_theme.dart                     [O1]
 │   │   └── widgets/
 │   │       ├── app_text_field.dart                [O1]
@@ -820,6 +821,7 @@ Proyek dianggap selesai kalau **semua** baris ini ✅:
 | v2.0 | 21 Nov 2026 | Hapus fitur **game** (Boss Battle) & **AI** (AI Coach). Tab jadi 4 |
 | **v3.0** | **21 Nov 2026** | **Pecah jadi 3 file (induk + 2 tugas). API ditetapkan: `wger.de` (diverifikasi) + Open-Meteo opsional. Tech stack dikunci dengan versi. Pembagian beban disamakan (O1 1555 baris / O2 1560 baris). Tab "Community" → "Latihan". |
 | v3.1 | 23 Nov 2026 | Audit hasil kerja Orang 1 (commit `8e752a7`) — 3 penyimpangan diperbaiki: (1) `EmptyState` tidak sesuai kontrak §5.3, (2) `GridView.builder` di `profile_screen` melanggar Modul II-21, (3) aset `logo_geezus.png` & `empty_state.png` belum ada. Ditambah catatan API v23 (`named parameter`) di §5.8. |
+| v3.2 | 23 Nov 2026 | **Rombak UI jadi modern.** Design token baru (`app_decorations.dart`), tema global ditulis ulang, 5 komponen di-restyle, semua layar di-restyle. **Tidak ada perubahan logika/fitur** — peta Modul I–VII tetap 100%. Detail di §14. |
 
 ---
 
@@ -846,4 +848,110 @@ tapi dicatat supaya kalian tidak mengulangi pola yang sama.
 
 ---
 
-*Dokumen induk v3.1 — jangan diubah tanpa kesepakatan. Perubahan wajib masuk §13.*
+## 14. DESIGN SYSTEM (v3.2) — WAJIB DIPATUHI
+
+UI sudah dirombak ke gaya **"athletic dark"**: latar hampir hitam, permukaan berlapis,
+garis rambut (hairline) sebagai pengganti bayangan tebal, radius besar, dan satu warna aksen
+gradien. Tujuannya bukan sekadar cantik — tujuannya supaya **layar baru otomatis konsisten**.
+
+### 14.1 Tiga aturan yang tidak boleh dilanggar
+
+1. **Jangan menulis `Color(0xFF...)` di dalam `lib/features/`.** Ambil dari `AppColors`.
+   Satu-satunya pengecualian: `Colors.transparent` dan `Colors.white` untuk teks di atas
+   gradien.
+2. **Jangan menulis `BoxDecoration` manual untuk kartu.** Pakai
+   `AppDecorations.card()`, `.hero()`, `.iconChip()`, atau `.pill()`.
+3. **Jangan mengatur border/radius/padding input sendiri.** `AppTextField` dan
+   `theme.inputDecorationTheme` sudah mengurus semuanya.
+
+### 14.2 Token warna (`lib/core/theme/app_colors.dart`)
+
+| Token | Nilai | Dipakai untuk |
+|---|---|---|
+| `bg` | `#0A0A0F` | latar paling belakang, `scaffoldBackgroundColor` |
+| `surface` | `#14141C` | kartu, AppBar, bottom bar, kolom input |
+| `surfaceAlt` | `#1E1D2B` | sel grid, kotak sorotan, dialog |
+| `surfaceHigh` | `#272633` | chip, badge, SnackBar |
+| `border` | putih 8% | garis rambut kartu |
+| `borderStrong` | putih 15% | garis input & tombol outlined |
+| `primary` | `#6C5CE7` | warna merek, isi tombol, FAB |
+| `primaryLight` | `#8B7CFF` | **teks & ikon aksen** (kontras aman) |
+| `action` | `#00D2A8` | status "dekat", metrik positif |
+| `info` | `#4DD4FF` | metrik durasi |
+| `warning` | `#FFC14D` | mode offline, peringatan |
+| `danger` | `#FF5C7A` | hapus, error |
+| `dangerDeep` | `#8C1F3D` | latar SnackBar error (teks putih) |
+| `textMain` | `#F3F4F9` | teks utama |
+| `textMuted` | `#9DA2B5` | teks sekunder |
+| `textDim` | `#6B6F82` | label kecil, ikon pasif |
+
+Gradien: `brandGradient` (tombol/aksen), `heroGradient` (panel hero),
+`cardGradient` (kartu), `activeGradient` (sel aktif).
+
+> **Catatan kontras:** `primary` di atas `bg` hanya ±3.9:1 — **jangan** dipakai untuk teks
+> kecil. Untuk teks pakai `primaryLight` (±6.2:1) atau `textMain`.
+
+### 14.3 Dekorasi (`lib/core/theme/app_decorations.dart`)
+
+```dart
+AppDecorations.card(radius: 18)              // kartu standar
+AppDecorations.card(radius: 14, elevated: true) // + bayangan ungu
+AppDecorations.hero()                        // panel gradien (beranda, panduan)
+AppDecorations.iconChip(color: AppColors.action) // kotak ikon 14% warna
+AppDecorations.pill()                        // chip label bulat
+AppDecorations.glowCircle(AppColors.primary) // lingkaran cahaya latar
+AppDecorations.glowFor(color)                // bayangan berwarna
+```
+
+Radius standar: `radiusSm` 12, `radiusMd` 18, `radiusLg` 24. Tombol = 16.
+
+### 14.4 Skala teks (dari `theme.textTheme`)
+
+| Gaya | Ukuran | Berat | Dipakai |
+|---|---|---|---|
+| `displayLarge` | 46 | 800 | angka raksasa (hero) |
+| `headlineSmall` | 20 | 700 | judul layar |
+| `titleLarge` | 17 | 700 | judul kartu |
+| `bodyLarge` | 15 | 400 | isi |
+| `bodyMedium` | 13.5 | 400 | isi sekunder |
+| `bodySmall` | 12 | 400 | keterangan |
+| `labelSmall` | 10.5 | 700 · ls 1.0 | label kapital ("TOTAL JARAK") |
+
+Angka statistik memakai `FontFeature.tabularFigures()` supaya lebarnya stabil saat nilai
+berubah (9.9 → 10.1 tidak menggeser layout).
+
+### 14.5 Komponen (`lib/core/widgets/`)
+
+| Komponen | Perubahan v3.2 |
+|---|---|
+| `AppButton` | gradien + bayangan aksen + `OutlinedButton` varian sekunder; tetap memakai `ElevatedButton` di dalamnya (**Modul II-12**) |
+| `AppTextField` | radius 18, border selalu terlihat, fokus `primaryLight` 1.6px, `errorBorder` merah |
+| `StatCard` | chip ikon + angka tabular + label kapital |
+| `SectionHeader` | garis gradien 3.5px + pil aksi; `actionLabel` tanpa `onAction` jadi pil statis |
+| `EmptyState` | lingkaran cahaya di belakang ilustrasi |
+
+### 14.6 Yang **tidak** boleh berubah
+
+Restyle v3.2 **tidak** mengubah logika apa pun. Hal-hal berikut tetap wajib ada:
+
+- `GridView` polos di `profile_screen` (Modul II-21) dan `GridView.builder` di `run_screen`
+- `ListView` polos di `guide_screen` (Modul II-18), `ListView.builder` di layar lain
+- `ListView.builder` di `run_screen` tetap memakai `ListTile` (Modul II-15)
+- `TextField` di `exercise_screen` (Modul II-17)
+- `OutlinedButton` (Modul II-11), `ElevatedButton` (Modul II-12), `TextButton` (Modul II-13)
+- `Image.asset` (Modul II-14) dan `Image.network` + `errorBuilder` (Modul V)
+- `BottomNavigationBar` (Modul IV) — **bukan** `NavigationBar` Material 3
+- Semua `setState`, validator, Hive, HTTP, notifikasi, dan GPS **tidak disentuh**
+
+### 14.7 Cara memeriksa UI tanpa HP
+
+```bash
+flutter build web --release
+py -3 -m http.server 8099 --directory build/web   # buka http://localhost:8099
+```
+Login demo: `budi123` / `password123`. Ini cukup untuk memeriksa layout & warna; GPS dan
+notifikasi tetap harus diuji di HP fisik.
+
+---
+
+*Dokumen induk v3.2 — jangan diubah tanpa kesepakatan. Perubahan wajib masuk §13.*

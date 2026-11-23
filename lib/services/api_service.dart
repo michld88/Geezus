@@ -22,11 +22,7 @@ class ApiService {
   /// menyertakan gambar pada ~48% datanya.
   static Future<List<Exercise>> getExercises() async {
     final uri = Uri.parse('$_base/exerciseinfo/').replace(
-      queryParameters: const {
-        'format': 'json',
-        'language': '2',
-        'limit': '30',
-      },
+      queryParameters: const {'format': 'json', 'language': '2', 'limit': '30'},
     );
 
     try {
@@ -68,9 +64,9 @@ class ApiService {
 
   /// Ambil satu latihan berdasarkan id (endpoint berbeda dari daftar).
   static Future<Exercise> getExerciseDetail(int id) async {
-    final uri = Uri.parse('$_base/exerciseinfo/$id/').replace(
-      queryParameters: const {'format': 'json'},
-    );
+    final uri = Uri.parse(
+      '$_base/exerciseinfo/$id/',
+    ).replace(queryParameters: const {'format': 'json'});
 
     try {
       final response = await http.get(uri).timeout(_timeout);

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_decorations.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../models/workout_run.dart';
@@ -61,8 +63,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final box = Hive.box<WorkoutRun>(kRunsBox);
 
     // 7 hari dimulai dari Senin minggu ini
-    final today   = DateTime.now();
-    final monday  = today.subtract(Duration(days: today.weekday - 1));
+    final today = DateTime.now();
+    final monday = today.subtract(Duration(days: today.weekday - 1));
     final dayNames = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
 
     return Scaffold(
@@ -70,33 +72,52 @@ class _ProfileScreenState extends State<ProfileScreen> {
       body: ValueListenableBuilder<Box<WorkoutRun>>(
         valueListenable: box.listenable(),
         builder: (context, runBox, _) {
+          final totalKm = runBox.values.fold<double>(
+            0,
+            (sum, run) => sum + run.distanceKm,
+          );
+
           return SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(18, 8, 18, 32),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                const SizedBox(height: 16),
-
-                // Avatar + badge kamera — Modul II-8 Stack + Positioned
+                // ---------------------- Avatar + badge kamera (Stack/Positioned)
                 Stack(
                   children: [
-                    CircleAvatar(
-                      radius: 48,
-                      backgroundColor: AppColors.surfaceAlt,
-                      child: Text(
-                        widget.user.username.isNotEmpty
-                            ? widget.user.username[0].toUpperCase()
-                            : 'G',
-                        style: const TextStyle(
-                          fontSize: 36,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.primary,
+                    // Cincin gradien di belakang avatar.
+                    Container(
+                      padding: const EdgeInsets.all(3),
+                      decoration: const BoxDecoration(
+                        gradient: AppColors.brandGradient,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Container(
+                        padding: const EdgeInsets.all(3),
+                        decoration: const BoxDecoration(
+                          color: AppColors.bg,
+                          shape: BoxShape.circle,
+                        ),
+                        child: CircleAvatar(
+                          radius: 46,
+                          backgroundColor: AppColors.surfaceAlt,
+                          child: Text(
+                            widget.user.username.isNotEmpty
+                                ? widget.user.username[0].toUpperCase()
+                                : 'G',
+                            style: const TextStyle(
+                              fontSize: 34,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -1,
+                              color: AppColors.primaryLight,
+                            ),
+                          ),
                         ),
                       ),
                     ),
                     Positioned(
-                      bottom: 0,
-                      right: 0,
+                      bottom: 2,
+                      right: 2,
                       child: GestureDetector(
                         onTap: () {
                           ScaffoldMessenger.of(context).showSnackBar(
@@ -106,12 +127,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           );
                         },
                         child: Container(
-                          width: 28,
-                          height: 28,
+                          width: 30,
+                          height: 30,
                           decoration: BoxDecoration(
-                            color: AppColors.primary,
+                            gradient: AppColors.brandGradient,
                             shape: BoxShape.circle,
-                            border: Border.all(color: AppColors.bg, width: 2),
+                            border: Border.all(color: AppColors.bg, width: 2.5),
                           ),
                           child: const Icon(
                             Icons.camera_alt,
@@ -123,25 +144,78 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 14),
 
                 Text(
-                  widget.user.name.isEmpty ? widget.user.username : widget.user.name,
+                  widget.user.name.isEmpty
+                      ? widget.user.username
+                      : widget.user.name,
                   style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
+                    fontSize: 21,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.5,
                     color: AppColors.textMain,
                   ),
                 ),
+                const SizedBox(height: 3),
                 Text(
                   '@${widget.user.username}',
-                  style: const TextStyle(color: AppColors.textMuted, fontSize: 14),
+                  style: const TextStyle(
+                    color: AppColors.textDim,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 16),
 
-                // Statistik 7 hari — Modul II GridView
+                // Ringkasan total
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 13,
+                  ),
+                  decoration: AppDecorations.card(radius: 16),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 34,
+                        height: 34,
+                        decoration: AppDecorations.iconChip(
+                          color: AppColors.primaryLight,
+                        ),
+                        child: const Icon(
+                          Icons.insights,
+                          size: 18,
+                          color: AppColors.primaryLight,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      const Expanded(
+                        child: Text(
+                          'Total jarak tercatat',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: AppColors.textMuted,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        '${totalKm.toStringAsFixed(2)} $_unit',
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.3,
+                          color: AppColors.textMain,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 26),
+
+                // ------------------- Statistik 7 hari (Modul II GridView)
                 const SectionHeader(title: 'Statistik 7 Hari Terakhir'),
-                const SizedBox(height: 8),
                 GridView(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
@@ -152,16 +226,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     childAspectRatio: 1,
                   ),
                   children: List<Widget>.generate(7, (i) {
-                    final day  = monday.add(Duration(days: i));
+                    final day = monday.add(Duration(days: i));
                     final dist = _distanceOnDay(runBox, day);
-                    final isToday = day.year == today.year &&
+                    final isToday =
+                        day.year == today.year &&
                         day.month == today.month &&
                         day.day == today.day;
 
                     return Container(
                       decoration: BoxDecoration(
-                        color: isToday ? AppColors.primary : AppColors.surface,
-                        borderRadius: BorderRadius.circular(10),
+                        gradient: isToday ? AppColors.activeGradient : null,
+                        color: isToday ? null : AppColors.surface,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: isToday
+                              ? AppColors.primaryLight.withValues(alpha: 0.5)
+                              : AppColors.border,
+                        ),
                       ),
                       padding: const EdgeInsets.all(6),
                       child: Column(
@@ -170,17 +251,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           Text(
                             dayNames[i],
                             style: TextStyle(
-                              fontSize: 11,
-                              color: isToday ? Colors.white : AppColors.textMuted,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.3,
+                              color: isToday ? Colors.white : AppColors.textDim,
                             ),
                           ),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: 5),
                           Text(
-                            dist > 0 ? dist.toStringAsFixed(1) : '-',
+                            dist > 0 ? dist.toStringAsFixed(1) : '–',
                             style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.bold,
-                              color: isToday ? Colors.white : AppColors.textMain,
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.3,
+                              color: isToday
+                                  ? Colors.white
+                                  : AppColors.textMain,
                             ),
                           ),
                         ],
@@ -188,51 +274,82 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     );
                   }),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 26),
 
-                // Pengaturan satuan jarak
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.straighten, color: AppColors.textMuted),
-                        const SizedBox(width: 12),
-                        const Expanded(
-                          child: Text(
-                            'Satuan Jarak',
-                            style: TextStyle(color: AppColors.textMain),
+                // --------------------------------- Pengaturan satuan jarak
+                const SectionHeader(title: 'Pengaturan'),
+                Container(
+                  decoration: AppDecorations.card(radius: 16),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 6,
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 34,
+                        height: 34,
+                        decoration: AppDecorations.iconChip(
+                          color: AppColors.info,
+                        ),
+                        child: const Icon(
+                          Icons.straighten,
+                          size: 18,
+                          color: AppColors.info,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      const Expanded(
+                        child: Text(
+                          'Satuan Jarak',
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.textMain,
                           ),
                         ),
-                        DropdownButton<String>(
-                          value: _unit,
-                          dropdownColor: AppColors.surface,
-                          style: const TextStyle(color: AppColors.textMain),
-                          underline: const SizedBox(),
-                          items: const [
-                            DropdownMenuItem(value: 'km', child: Text('km')),
-                            DropdownMenuItem(value: 'mi', child: Text('mi')),
-                          ],
-                          // Wajib benar-benar simpan + setState
-                          onChanged: (val) async {
-                            if (val == null) return;
-                            await PrefsService.setDistanceUnit(val);
-                            setState(() => _unit = val);
-                          },
+                      ),
+                      DropdownButton<String>(
+                        value: _unit,
+                        dropdownColor: AppColors.surfaceAlt,
+                        borderRadius: BorderRadius.circular(
+                          AppDecorations.radiusSm,
                         ),
-                      ],
-                    ),
+                        icon: const Icon(
+                          Icons.keyboard_arrow_down,
+                          size: 18,
+                          color: AppColors.textDim,
+                        ),
+                        style: const TextStyle(
+                          color: AppColors.textMain,
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                        underline: const SizedBox(),
+                        items: const [
+                          DropdownMenuItem(value: 'km', child: Text('km')),
+                          DropdownMenuItem(value: 'mi', child: Text('mi')),
+                        ],
+                        // Wajib benar-benar simpan + setState
+                        onChanged: (val) async {
+                          if (val == null) return;
+                          await PrefsService.setDistanceUnit(val);
+                          setState(() => _unit = val);
+                        },
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 26),
 
-                // Tombol keluar — Modul IV pushAndRemoveUntil
+                // ----------------- Tombol keluar (Modul IV pushAndRemoveUntil)
                 AppButton(
                   label: 'Keluar',
                   color: AppColors.danger,
+                  icon: Icons.logout,
+                  outlined: true,
                   onPressed: _logout,
                 ),
-                const SizedBox(height: 32),
               ],
             ),
           );
