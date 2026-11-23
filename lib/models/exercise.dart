@@ -10,10 +10,18 @@ class Exercise {
   final String name;
   final String description;
   final String category;
+
+  /// Gambar resolusi penuh. Bisa sampai 3 MB — **jangan** dipakai di daftar.
   final String imageUrl;
+
+  /// Thumbnail 200×200 (±25 KB). Ini yang dipakai di daftar.
+  final String thumbnailUrl;
+
+  /// Thumbnail 400×400 (±150 KB). Ini yang dipakai di halaman detail.
+  final String mediumUrl;
+
   final List<String> muscles;
   final List<String> equipment;
-  final bool hasImage;
 
   const Exercise({
     required this.id,
@@ -21,10 +29,17 @@ class Exercise {
     required this.description,
     required this.category,
     required this.imageUrl,
+    required this.thumbnailUrl,
+    required this.mediumUrl,
     required this.muscles,
     required this.equipment,
-    required this.hasImage,
   });
+
+  /// True kalau ada gambar yang bisa dimuat. Dihitung dari hasil parsing.
+  bool get hasImage => thumbnailUrl.isNotEmpty;
+
+  /// True kalau hanya ada gambar penuh (tanpa thumbnail) — jarang terjadi.
+  bool get hasOnlyFullImage => thumbnailUrl.isEmpty && imageUrl.isNotEmpty;
 
   factory Exercise.fromJson(Map<String, dynamic> json) {
     final translations = (json['translations'] as List?) ?? const [];
@@ -58,10 +73,26 @@ class Exercise {
         ? (categoryMap['name'] as String? ?? 'Umum')
         : 'Umum';
 
+    // Gambar: pakai thumbnail dulu. Gambar penuh wger bisa 3 MB — kalau
+    // dipakai di daftar, 20 kartu berarti puluhan MB dan gambar terlihat
+    // "tidak pernah muncul" karena lambat.
     final images = (json['images'] as List?) ?? const [];
-    final imageUrl = images.isNotEmpty && images.first is Map<String, dynamic>
-        ? ((images.first as Map<String, dynamic>)['image'] as String? ?? '')
-        : '';
+    String imageUrl = '';
+    String thumbnailUrl = '';
+    String mediumUrl = '';
+
+    if (images.isNotEmpty && images.first is Map<String, dynamic>) {
+      final first = images.first as Map<String, dynamic>;
+      imageUrl = (first['image'] as String? ?? '').trim();
+      final thumbs = first['thumbnails'];
+      if (thumbs is Map) {
+        thumbnailUrl = (thumbs['small'] as String? ?? '').trim();
+        mediumUrl = (thumbs['medium'] as String? ?? '').trim();
+      }
+      // Cadangan: kalau thumbnail tidak tersedia, pakai gambar penuh.
+      if (thumbnailUrl.isEmpty) thumbnailUrl = imageUrl;
+      if (mediumUrl.isEmpty) mediumUrl = thumbnailUrl;
+    }
 
     final muscles = _stringList(json['muscles'], preferNameEn: true);
     final equipment = _stringList(json['equipment'], preferNameEn: false);
@@ -72,9 +103,10 @@ class Exercise {
       description: cleaned.isEmpty ? 'Tidak ada deskripsi.' : cleaned,
       category: category,
       imageUrl: imageUrl,
+      thumbnailUrl: thumbnailUrl,
+      mediumUrl: mediumUrl,
       muscles: muscles,
       equipment: equipment,
-      hasImage: imageUrl.isNotEmpty,
     );
   }
 

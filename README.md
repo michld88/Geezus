@@ -46,8 +46,8 @@ dengan Android.
 |---|---|
 | ![Nearby](screenshots/4-nearby.png) | ![Profil](screenshots/5-profile.png) |
 
-> Di build web, gambar latihan tidak muncul karena CORS `/media/` wger.de. Di Android
-> gambar tampil normal.
+> Gambar latihan memakai **thumbnail wger 200×200** (±8–25 KB), bukan gambar asli
+> (bisa 3 MB). Detail memakai thumbnail 400×400. Ini yang membuat daftar terasa instan.
 
 ---
 
@@ -149,6 +149,7 @@ Beberapa fitur Modul VII **tidak bisa diverifikasi di emulator**. Lakukan di HP 
 |---|---|---|
 | `SocketException` saat buka Latihan | Tidak ada internet / `INTERNET` permission hilang | Nyalakan internet; pastikan permission ada di `src/main/AndroidManifest.xml` |
 | Daftar latihan kosong terus | `wger.de` lambat atau membatasi request | Tunggu, tekan *Coba Lagi*, atau cek banner fallback |
+| Gambar latihan tidak muncul (kotak ikon) | `thumbnails` kosong / URL gambar gagal dimuat | Cek koneksi. Kalau semua kartu ikon, jalankan `flutter run` dan lihat log — biasanya `SocketException` |
 | `Unsupported operation: Platform._operatingSystem` | Fitur GPS/notifikasi dijalankan di web/desktop | Jalankan di Android (`flutter run -d <device>`) |
 | Notifikasi tidak muncul | Izin notifikasi belum diberikan | Setelan HP → Aplikasi → Geezus → Notifikasi → izinkan |
 | Adapter Hive tidak ditemukan | `workout_run.g.dart` belum di-generate | `dart run build_runner build --delete-conflicting-outputs` |

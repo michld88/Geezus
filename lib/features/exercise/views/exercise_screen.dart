@@ -290,8 +290,16 @@ class _ExerciseTile extends StatelessWidget {
             height: 58,
             child: exercise.hasImage
                 ? Image.network(
-                    exercise.imageUrl,
+                    // Thumbnail 200×200 (±25 KB), BUKAN gambar penuh.
+                    exercise.thumbnailUrl,
                     fit: BoxFit.cover,
+                    // Dekode di ukuran tampil (58 dp × 2 untuk layar retina).
+                    cacheWidth: 116,
+                    gaplessPlayback: true,
+                    // Di web wger tidak mengirim header CORS; strategi ini
+                    // membuat Flutter jatuh ke tag <img> sehingga gambar tetap
+                    // tampil di browser. Tidak berpengaruh di Android.
+                    webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
                     loadingBuilder: (context, child, progress) {
                       if (progress == null) return child;
                       return Container(

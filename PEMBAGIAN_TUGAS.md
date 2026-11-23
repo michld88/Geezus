@@ -1,6 +1,6 @@
 # GEEZUS — DOKUMEN INDUK PROYEK
 
-> **Status dokumen:** v3.2 · **Sumber kebenaran tunggal (single source of truth)**
+> **Status dokumen:** v3.3 · **Sumber kebenaran tunggal (single source of truth)**
 > **Dibaca oleh:** Orang 1, Orang 2, dan AI agent masing-masing
 > **Jangan diubah tanpa kesepakatan kedua pihak.** Kalau ada yang perlu diubah, ubah di sini dulu, baru di file tugas.
 
@@ -354,16 +354,25 @@ class Exercise {
   final String name;          // dari translations[language==2].name, fallback translations[0].name
   final String description;   // HTML sudah dibersihkan jadi teks biasa
   final String category;      // category.name
-  final String imageUrl;      // images[0].image, string kosong kalau tidak ada
+  final String imageUrl;      // images[0].image — resolusi penuh, BISA 3 MB
+  final String thumbnailUrl;  // images[0].thumbnails.small — 200×200, dipakai di daftar
+  final String mediumUrl;     // images[0].thumbnails.medium — 400×400, dipakai di detail
   final List<String> muscles; // muscles[].name_en ?? muscles[].name
   final List<String> equipment;
-  final bool hasImage;        // imageUrl.isNotEmpty
 
   const Exercise({/* ... */});
+
+  /// true kalau ada gambar yang bisa dimuat (dihitung dari thumbnailUrl).
+  bool get hasImage => thumbnailUrl.isNotEmpty;
 
   factory Exercise.fromJson(Map<String, dynamic> json) { /* O2-05 */ }
 }
 ```
+
+> **Kenapa ada tiga field gambar?** `image` adalah file asli — pada data wger ada yang
+> **3,4 MB**. Memuat 20 gambar seperti itu di daftar = puluhan MB, dan di HP lambat
+> gambar terlihat "tidak pernah muncul". `thumbnails.small` hanya ±8–25 KB.
+> Kalau `thumbnails` tidak ada, isi `thumbnailUrl` dengan `imageUrl`.
 
 ### 5.5 `services/prefs_service.dart` [O1]
 
@@ -520,7 +529,15 @@ GET https://wger.de/api/v2/exerciseinfo/{id}/?format=json
   ],
   "equipment": [ { "id": 3, "name": "Machine" } ],
   "images": [
-    { "id": 5, "image": "https://wger.de/media/exercise-images/12/xxx.webp", "is_main": true }
+    {
+      "id": 5,
+      "image": "https://wger.de/media/exercise-images/12/xxx.webp",
+      "is_main": true,
+      "thumbnails": {
+        "small": "https://wger.de/media/exercise-images/12/xxx.webp.200x200_q85.png",
+        "medium": "https://wger.de/media/exercise-images/12/xxx.webp.400x400_q85.png"
+      }
+    }
   ],
   "translations": [
     { "id": 1, "language": 12, "name": "Adduction de hanche assise", "description": "<p>...</p>" },
@@ -535,7 +552,10 @@ GET https://wger.de/api/v2/exerciseinfo/{id}/?format=json
 |---|---|
 | Nama **tidak** ada di root, harus dari `translations` | Ambil elemen dengan `language == 2` (Inggris). Kalau tidak ada → `translations[0]` |
 | Hanya **~48 dari 100** latihan punya gambar | Filter: hanya ambil yang `images` tidak kosong |
+| **Gambar asli bisa 3 MB** (`.png` resolusi penuh) | **Jangan** pakai `images[0].image` di daftar. Pakai `images[0].thumbnails.small` (200×200, ±8–25 KB). Detail pakai `thumbnails.medium` (400×400). Tambah `cacheWidth` supaya dekode hemat memori |
+| Bentuk thumbnail bisa `.png.200x200_q85.jpg` | Jangan menebak ekstensi dari nama file — pakai URL apa adanya dari JSON |
 | Gambar berformat **`.webp`** | Flutter mendukung `webp` — aman, tidak perlu konversi |
+| `wger.de` **tidak** mengirim header CORS di `/media/` | Di web, `Image.network` gagal. Pasang `webHtmlElementStrategy: WebHtmlElementStrategy.fallback` → Flutter jatuh ke tag `<img>` dan gambar tetap tampil. Tidak berpengaruh di Android |
 | `description` berisi **HTML** (`<p>`, `<br>`, `<b>`) | Bersihkan dengan regex `RegExp(r'<[^>]*>')` lalu rapikan spasi |
 | Respons 377 KB untuk 30 item | Ambil `limit=30`, filter, batasi tampil **maks 20 item** |
 | `404` kalau id tidak ada | Lempar `Exception('Latihan tidak ditemukan')` |
@@ -822,6 +842,7 @@ Proyek dianggap selesai kalau **semua** baris ini ✅:
 | **v3.0** | **21 Nov 2026** | **Pecah jadi 3 file (induk + 2 tugas). API ditetapkan: `wger.de` (diverifikasi) + Open-Meteo opsional. Tech stack dikunci dengan versi. Pembagian beban disamakan (O1 1555 baris / O2 1560 baris). Tab "Community" → "Latihan". |
 | v3.1 | 23 Nov 2026 | Audit hasil kerja Orang 1 (commit `8e752a7`) — 3 penyimpangan diperbaiki: (1) `EmptyState` tidak sesuai kontrak §5.3, (2) `GridView.builder` di `profile_screen` melanggar Modul II-21, (3) aset `logo_geezus.png` & `empty_state.png` belum ada. Ditambah catatan API v23 (`named parameter`) di §5.8. |
 | v3.2 | 23 Nov 2026 | **Rombak UI jadi modern.** Design token baru (`app_decorations.dart`), tema global ditulis ulang, 5 komponen di-restyle, semua layar di-restyle. **Tidak ada perubahan logika/fitur** — peta Modul I–VII tetap 100%. Detail di §14. |
+| v3.3 | 23 Nov 2026 | **Perbaikan gambar latihan yang tidak muncul.** Akar masalah: (1) daftar memakai `images[0].image` yang bisa **3,4 MB** sehingga lambat/terlihat kosong, (2) `exercises_fallback.json` berisi URL gambar **karangan** yang semuanya 404, (3) di web wger tidak mengirim CORS. Perbaikan: pakai `thumbnails.small`/`medium` + `cacheWidth` + `webHtmlElementStrategy`, dan data cadangan digenerate ulang dari API asli. |
 
 ---
 
@@ -954,4 +975,4 @@ notifikasi tetap harus diuji di HP fisik.
 
 ---
 
-*Dokumen induk v3.2 — jangan diubah tanpa kesepakatan. Perubahan wajib masuk §13.*
+*Dokumen induk v3.3 — jangan diubah tanpa kesepakatan. Perubahan wajib masuk §13.*

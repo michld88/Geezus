@@ -140,10 +140,14 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
                 child: Stack(
                   children: [
                     Image.network(
-                      exercise.imageUrl,
+                      // Thumbnail 400×400 (±150 KB); gambar penuh bisa 3 MB.
+                      exercise.mediumUrl,
                       height: 230,
                       width: double.infinity,
                       fit: BoxFit.cover,
+                      cacheWidth: 780,
+                      gaplessPlayback: true,
+                      webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
                       loadingBuilder: (context, child, progress) {
                         if (progress == null) return child;
                         return Container(

@@ -1,102 +1,352 @@
 [
   {
-    "id": 1,
-    "category": {"id": 10, "name": "Legs"},
-    "muscles": [{"id": 1, "name": "Oberschenkel", "name_en": "Quadriceps", "is_front": true}],
-    "equipment": [{"id": 7, "name": "Body weight"}],
-    "images": [{"id": 1, "image": "https://wger.de/media/exercise-images/1/Biceps-Curl_1.webp", "is_main": true}],
+    "id": 203,
+    "name": "",
+    "category": {
+      "name": "Legs"
+    },
     "translations": [
-      {"id": 1, "language": 2, "name": "Squat", "description": "<p>Basic squat exercise for legs.</p>"}
+      {
+        "language": 2,
+        "name": "Dumbbell Goblet Squat",
+        "description": "<p>Grasp dumbbell with both hands at the sides of the upper plates. Hold dumbbell in front of chest, close to torso. Place feet about shoulderwide apart, keep knees slightly bent.</p>\n<p>Squat down until thighs are parallel to floor. Keep back straight, bend and move hips backward to keep knees above feet. Return, keep knees slightly flexed. Repeat.</p>\n<p>Keep bodyweight on heels and look ahead or slightly above to keep back straight.</p>\n"
+      }
+    ],
+    "images": [
+      {
+        "image": "https://wger.de/media/exercise-images/203/1c052351-2af0-4227-aeb0-244008e4b0a8.jpeg",
+        "is_main": true,
+        "thumbnails": {
+          "small": "https://wger.de/media/exercise-images/203/1c052351-2af0-4227-aeb0-244008e4b0a8.jpeg.200x200_q85.jpg",
+          "medium": "https://wger.de/media/exercise-images/203/1c052351-2af0-4227-aeb0-244008e4b0a8.jpeg.400x400_q85.jpg"
+        }
+      }
+    ],
+    "muscles": [
+      {
+        "name": "Quads"
+      }
+    ],
+    "equipment": [
+      {
+        "name": "Dumbbell"
+      }
     ]
   },
   {
-    "id": 2,
-    "category": {"id": 8, "name": "Arms"},
-    "muscles": [{"id": 2, "name": "Bizeps", "name_en": "Biceps", "is_front": true}],
-    "equipment": [{"id": 3, "name": "Dumbbell"}],
-    "images": [{"id": 2, "image": "https://wger.de/media/exercise-images/2/Curl_1.webp", "is_main": true}],
+    "id": 1112,
+    "name": "",
+    "category": {
+      "name": "Chest"
+    },
     "translations": [
-      {"id": 2, "language": 2, "name": "Bicep Curl", "description": "<p>Curl for biceps strength.</p>"}
+      {
+        "language": 2,
+        "name": "Push-Ups | Decline",
+        "description": "<p>Decline push-ups are another modified version of the traditional push-up that target the upper body muscles in a different way. To perform a decline push-up, elevate your feet on an elevated surface, such as a bench, chair, or step, while placing your hands on the ground in a push-up position. Lower your body towards the ground while maintaining a straight line from your shoulders to your ankles, and then push back up to the starting position.\nUnlike the inclined push-up, the decline push-up places more emphasis on the shoulders and triceps, while still engaging the chest muscles to a lesser extent. By elevating your feet, you increase the difficulty of the exercise by placing more weight on your upper body, forcing your shoulders and triceps to work harder to push your body back up. The decline push-up can be a great way to challenge your upper body strength and improve your ability to perform other push-up variations. As with any exercise, be sure to use proper form and start with a height that is appropriate for your strength and fitness level.</p>\n"
+      }
+    ],
+    "images": [
+      {
+        "image": "https://wger.de/media/exercise-images/1112/81f40bee-4adf-4317-8476-1a87706e3031.png",
+        "is_main": true,
+        "thumbnails": {
+          "small": "https://wger.de/media/exercise-images/1112/81f40bee-4adf-4317-8476-1a87706e3031.png.200x200_q85.png",
+          "medium": "https://wger.de/media/exercise-images/1112/81f40bee-4adf-4317-8476-1a87706e3031.png.400x400_q85.png"
+        }
+      }
+    ],
+    "muscles": [
+      {
+        "name": "Chest"
+      }
+    ],
+    "equipment": [
+      {
+        "name": "Bench"
+      },
+      {
+        "name": "Incline bench"
+      }
     ]
   },
   {
-    "id": 3,
-    "category": {"id": 11, "name": "Chest"},
-    "muscles": [{"id": 4, "name": "Brustmuskel", "name_en": "Chest", "is_front": true}],
-    "equipment": [{"id": 7, "name": "Body weight"}],
-    "images": [{"id": 3, "image": "https://wger.de/media/exercise-images/3/Push_1.webp", "is_main": true}],
+    "id": 206,
+    "name": "",
+    "category": {
+      "name": "Legs"
+    },
     "translations": [
-      {"id": 3, "language": 2, "name": "Push-Up", "description": "<p>Classic push-up for chest and arms.</p>"}
+      {
+        "language": 2,
+        "name": "Dumbbell Lunges Walking",
+        "description": "<ul>\n<li><strong>Starting Position:</strong> Stand with feet hip-width apart and hands either on your hips or holding dumbbells at your sides.</li>\n<li><strong>The Stride:</strong> Take a wide step forward with your right leg.</li>\n<li><strong>The Descent:</strong> Lower your hips until both knees are bent at approximately <strong>90-degree angles</strong>.</li>\n<li><strong>The Transition:</strong> Drive through your front heel to stand up, bringing your back foot forward to step directly into the next lunge.</li>\n</ul>\n"
+      }
+    ],
+    "images": [
+      {
+        "image": "https://wger.de/media/exercise-images/113/Walking-lunges-1.png",
+        "is_main": true,
+        "thumbnails": {
+          "small": "https://wger.de/media/exercise-images/113/Walking-lunges-1.png.200x200_q85.jpg",
+          "medium": "https://wger.de/media/exercise-images/113/Walking-lunges-1.png.400x400_q85.jpg"
+        }
+      }
+    ],
+    "muscles": [
+      {
+        "name": "Quads"
+      }
+    ],
+    "equipment": [
+      {
+        "name": "Dumbbell"
+      }
     ]
   },
   {
-    "id": 4,
-    "category": {"id": 12, "name": "Back"},
-    "muscles": [{"id": 5, "name": "Latissimus", "name_en": "Latissimus dorsi", "is_front": false}],
-    "equipment": [{"id": 3, "name": "Dumbbell"}],
-    "images": [{"id": 4, "image": "https://wger.de/media/exercise-images/4/Row_1.webp", "is_main": true}],
+    "id": 458,
+    "name": "",
+    "category": {
+      "name": "Abs"
+    },
     "translations": [
-      {"id": 4, "language": 2, "name": "Dumbbell Row", "description": "<p>Row exercise for back muscles.</p>"}
+      {
+        "language": 2,
+        "name": "Plank",
+        "description": "<p>Get into a position on the floor supporting your weight on your forearms and toes. Arms are bent and directly below the shoulder.</p>\n<p>Keep your body straight at all times and hold this position as long as possible. To increase difficulty an arm or leg can be raised while performing this exercise.</p>\n"
+      }
+    ],
+    "images": [
+      {
+        "image": "https://wger.de/media/exercise-images/458/b7bd9c28-9f1d-4647-bd17-ab6a3adf5770.png",
+        "is_main": true,
+        "thumbnails": {
+          "small": "https://wger.de/media/exercise-images/458/b7bd9c28-9f1d-4647-bd17-ab6a3adf5770.png.200x200_q85.png",
+          "medium": "https://wger.de/media/exercise-images/458/b7bd9c28-9f1d-4647-bd17-ab6a3adf5770.png.400x400_q85.png"
+        }
+      }
+    ],
+    "muscles": [
+      {
+        "name": "Obliquus externus abdominis"
+      },
+      {
+        "name": "Abs"
+      }
+    ],
+    "equipment": [
+      {
+        "name": "none (bodyweight exercise)"
+      }
     ]
   },
   {
-    "id": 5,
-    "category": {"id": 10, "name": "Legs"},
-    "muscles": [{"id": 6, "name": "Wade", "name_en": "Calves", "is_front": false}],
-    "equipment": [{"id": 7, "name": "Body weight"}],
-    "images": [{"id": 5, "image": "https://wger.de/media/exercise-images/5/Lunge_1.webp", "is_main": true}],
+    "id": 167,
+    "name": "",
+    "category": {
+      "name": "Abs"
+    },
     "translations": [
-      {"id": 5, "language": 2, "name": "Lunge", "description": "<p>Lunge for legs and balance.</p>"}
+      {
+        "language": 2,
+        "name": "Crunches",
+        "description": "<p>Lay down on your back a soft surface, the feet are on the floor. Ask a partner or use some other help (barbell, etc.) to keep them fixed, your hands are behind your head. From this position move your upper body up till your head or elbows touch your knees. Do this movement by rolling up your back.</p>\n"
+      }
+    ],
+    "images": [
+      {
+        "image": "https://wger.de/media/exercise-images/91/Crunches-1.png",
+        "is_main": true,
+        "thumbnails": {
+          "small": "https://wger.de/media/exercise-images/91/Crunches-1.png.200x200_q85.png",
+          "medium": "https://wger.de/media/exercise-images/91/Crunches-1.png.400x400_q85.png"
+        }
+      }
+    ],
+    "muscles": [
+      {
+        "name": "Abs"
+      }
+    ],
+    "equipment": [
+      {
+        "name": "Gym mat"
+      }
     ]
   },
   {
-    "id": 6,
-    "category": {"id": 13, "name": "Shoulders"},
-    "muscles": [{"id": 7, "name": "Schulter", "name_en": "Deltoid", "is_front": true}],
-    "equipment": [{"id": 3, "name": "Dumbbell"}],
-    "images": [{"id": 6, "image": "https://wger.de/media/exercise-images/6/Press_1.webp", "is_main": true}],
+    "id": 81,
+    "name": "",
+    "category": {
+      "name": "Back"
+    },
     "translations": [
-      {"id": 6, "language": 2, "name": "Shoulder Press", "description": "<p>Overhead press for shoulders.</p>"}
+      {
+        "language": 2,
+        "name": "Bent Over Dumbbell Rows (Single Arm)",
+        "description": "<p>With dumbbells in hand, bend at the hip until hands hang just below the knees (similar to straight-legged-deadlift starting position). Keep upper body angle constant while contracting your lats to pull you ellbows back pinching the shoulder blades at the top. Try not to stand up with every rep, check hands go below knees on every rep.</p>\n"
+      }
+    ],
+    "images": [
+      {
+        "image": "https://wger.de/media/exercise-images/81/a751a438-ae2d-4751-8d61-cef0e9292174.png",
+        "is_main": true,
+        "thumbnails": {
+          "small": "https://wger.de/media/exercise-images/81/a751a438-ae2d-4751-8d61-cef0e9292174.png.200x200_q85.jpg",
+          "medium": "https://wger.de/media/exercise-images/81/a751a438-ae2d-4751-8d61-cef0e9292174.png.400x400_q85.jpg"
+        }
+      }
+    ],
+    "muscles": [
+      {
+        "name": "Lats"
+      }
+    ],
+    "equipment": [
+      {
+        "name": "Bench"
+      },
+      {
+        "name": "Dumbbell"
+      }
     ]
   },
   {
-    "id": 7,
-    "category": {"id": 14, "name": "Core"},
-    "muscles": [{"id": 8, "name": "Bauchmuskel", "name_en": "Abdominals", "is_front": true}],
-    "equipment": [{"id": 7, "name": "Body weight"}],
-    "images": [{"id": 7, "image": "https://wger.de/media/exercise-images/7/Plank_1.webp", "is_main": true}],
+    "id": 543,
+    "name": "",
+    "category": {
+      "name": "Shoulders"
+    },
     "translations": [
-      {"id": 7, "language": 2, "name": "Plank", "description": "<p>Core stability exercise.</p>"}
+      {
+        "language": 2,
+        "name": "Shoulder Press, on Machine",
+        "description": ""
+      }
+    ],
+    "images": [
+      {
+        "image": "https://wger.de/media/exercise-images/53/Shoulder-press-machine-2.png",
+        "is_main": true,
+        "thumbnails": {
+          "small": "https://wger.de/media/exercise-images/53/Shoulder-press-machine-2.png.200x200_q85.png",
+          "medium": "https://wger.de/media/exercise-images/53/Shoulder-press-machine-2.png.400x400_q85.png"
+        }
+      }
+    ],
+    "muscles": [
+      {
+        "name": "Shoulders"
+      }
+    ],
+    "equipment": []
+  },
+  {
+    "id": 91,
+    "name": "",
+    "category": {
+      "name": "Arms"
+    },
+    "translations": [
+      {
+        "language": 2,
+        "name": "Biceps Curls With Barbell",
+        "description": "<p>Hold the Barbell shoulder-wide, the back is straight, the shoulders slightly back, the arms are streched. Bend the arms, bringing the weight up, with a fast movement. Without pausing, let down the bar with a slow and controlled movement.</p>\n<p>Don't allow your body to swing during the exercise, all work is done by the biceps, which are the only mucles that should move (pay attention to the elbows).</p>\n"
+      }
+    ],
+    "images": [
+      {
+        "image": "https://wger.de/media/exercise-images/74/Bicep-curls-1.png",
+        "is_main": true,
+        "thumbnails": {
+          "small": "https://wger.de/media/exercise-images/74/Bicep-curls-1.png.200x200_q85.png",
+          "medium": "https://wger.de/media/exercise-images/74/Bicep-curls-1.png.400x400_q85.png"
+        }
+      }
+    ],
+    "muscles": [
+      {
+        "name": "Biceps"
+      }
+    ],
+    "equipment": [
+      {
+        "name": "Barbell"
+      }
     ]
   },
   {
-    "id": 8,
-    "category": {"id": 10, "name": "Legs"},
-    "muscles": [{"id": 1, "name": "Oberschenkel", "name_en": "Quadriceps", "is_front": true}],
-    "equipment": [{"id": 7, "name": "Body weight"}],
-    "images": [{"id": 8, "image": "https://wger.de/media/exercise-images/8/Jump_1.webp", "is_main": true}],
+    "id": 50,
+    "name": "",
+    "category": {
+      "name": "Arms"
+    },
     "translations": [
-      {"id": 8, "language": 2, "name": "Jump Squat", "description": "<p>Explosive squat for power.</p>"}
+      {
+        "language": 2,
+        "name": "Barbell Triceps Extension",
+        "description": "<p>Position barbell overhead with narrow overhand grip.</p>\n<p>Lower forearm behind upper arm with elbows remaining overhead. Extend forearm overhead. Lower and repeat.</p>\n"
+      }
+    ],
+    "images": [
+      {
+        "image": "https://wger.de/media/exercise-images/50/695ced5c-9961-4076-add2-cb250d01089e.png",
+        "is_main": true,
+        "thumbnails": {
+          "small": "https://wger.de/media/exercise-images/50/695ced5c-9961-4076-add2-cb250d01089e.png.200x200_q85.jpg",
+          "medium": "https://wger.de/media/exercise-images/50/695ced5c-9961-4076-add2-cb250d01089e.png.400x400_q85.jpg"
+        }
+      }
+    ],
+    "muscles": [
+      {
+        "name": "Triceps"
+      }
+    ],
+    "equipment": [
+      {
+        "name": "Barbell"
+      }
     ]
   },
   {
-    "id": 9,
-    "category": {"id": 8, "name": "Arms"},
-    "muscles": [{"id": 3, "name": "Trizeps", "name_en": "Triceps", "is_front": false}],
-    "equipment": [{"id": 7, "name": "Body weight"}],
-    "images": [{"id": 9, "image": "https://wger.de/media/exercise-images/9/Dip_1.webp", "is_main": true}],
+    "id": 285,
+    "name": "",
+    "category": {
+      "name": "Cardio"
+    },
     "translations": [
-      {"id": 9, "language": 2, "name": "Tricep Dip", "description": "<p>Dip for triceps strength.</p>"}
-    ]
-  },
-  {
-    "id": 10,
-    "category": {"id": 14, "name": "Core"},
-    "muscles": [{"id": 8, "name": "Bauchmuskel", "name_en": "Abdominals", "is_front": true}],
-    "equipment": [{"id": 7, "name": "Body weight"}],
-    "images": [{"id": 10, "image": "https://wger.de/media/exercise-images/10/Crunch_1.webp", "is_main": true}],
-    "translations": [
-      {"id": 10, "language": 2, "name": "Crunch", "description": "<p>Basic ab crunch exercise.</p>"}
-    ]
+      {
+        "language": 2,
+        "name": "High Knee Jumps",
+        "description": "<ul>\n<li>Start with legs slightly wider than shoulder width</li>\n<li>Drop into a bodyweight squat</li>\n<li>As you hit the bottom of the squat, explode upwards into a jump while simultaneously tucking your knees into your chest midflight.&nbsp; Remain tucked until the apex of your jump.</li>\n<li>Land on both feet, making sure your knees are not locked so as to avoid excessive strain upon your joints.&nbsp; Collect yourself into the next rep as quickly but under control as possible.</li>\n</ul>\n"
+      }
+    ],
+    "images": [
+      {
+        "image": "https://wger.de/media/exercise-images/285/4141e8b2-d9f2-4597-8ef0-7768127fd0ec.png",
+        "is_main": true,
+        "thumbnails": {
+          "small": "https://wger.de/media/exercise-images/285/4141e8b2-d9f2-4597-8ef0-7768127fd0ec.png.200x200_q85.png",
+          "medium": "https://wger.de/media/exercise-images/285/4141e8b2-d9f2-4597-8ef0-7768127fd0ec.png.400x400_q85.png"
+        }
+      }
+    ],
+    "muscles": [
+      {
+        "name": "Hamstrings"
+      },
+      {
+        "name": "Calves"
+      },
+      {
+        "name": "Quads"
+      },
+      {
+        "name": "Soleus"
+      }
+    ],
+    "equipment": []
   }
 ]
