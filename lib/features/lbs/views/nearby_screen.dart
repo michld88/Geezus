@@ -516,7 +516,7 @@ class _NearbyScreenState extends State<NearbyScreen> {
     final isSelected = _selectedLocation?.name == loc.name;
     final close = entry.isVeryClose;
     final accent = isSelected
-        ? AppColors.primaryLight
+        ? Colors.red
         : (close ? AppColors.action : AppColors.textMuted);
 
     return Container(
@@ -527,7 +527,7 @@ class _NearbyScreenState extends State<NearbyScreen> {
                 begin: Alignment.centerLeft,
                 end: Alignment.centerRight,
                 colors: [
-                  AppColors.primary.withValues(alpha: 0.22),
+                  Colors.green,
                   AppColors.surface,
                 ],
               )
