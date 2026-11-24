@@ -29,36 +29,36 @@ const List<LocationData> dummyLocations = <LocationData>[
   LocationData(
     name: 'Track Lari UPN',
     type: 'Track',
-    lat: -7.7619,
-    lng: 110.4113,
+    lat:  -7.762102,
+    lng: 110.408691,
     note: 'Track tartan 400 m, 6 lintasan',
   ),
   LocationData(
     name: 'Jogging Track Babarsari',
     type: 'Track',
-    lat: -7.7594,
-    lng: 110.4106,
+    lat: -7.780655,
+    lng: 110.414463,
     note: 'Jalur lari sepanjang jalan Babarsari',
   ),
   LocationData(
     name: 'Stadion Maguwoharjo',
     type: 'Stadion',
-    lat: -7.7009,
-    lng: 110.4093,
+    lat: -7.750626,
+    lng: 110.418225,
     note: 'Stadion besar, area keliling luas',
   ),
   LocationData(
     name: 'Embung Tambakboyo',
     type: 'Embung',
-    lat: -7.7089,
-    lng: 110.3565,
+    lat: -7.754961,
+    lng: 110.414105,
     note: 'Jalur jogging mengelilingi embung',
   ),
   LocationData(
     name: 'Lapangan Denggung',
     type: 'Lapangan',
-    lat: -7.7061,
-    lng: 110.3612,
+    lat: -7.719607,
+    lng: 110.358786,
     note: 'Lapangan terbuka milik Pemkab Sleman',
   ),
   LocationData(
@@ -71,15 +71,15 @@ const List<LocationData> dummyLocations = <LocationData>[
   LocationData(
     name: 'GOR UNY',
     type: 'GOR',
-    lat: -7.7712,
-    lng: 110.3868,
+    lat: -7.776396,
+    lng: 110.383829,
     note: 'Track atletik kampus UNY',
   ),
   LocationData(
     name: 'Lapangan Pancasila UGM',
     type: 'Lapangan',
-    lat: -7.7710,
-    lng: 110.3790,
+    lat: -7.77627,
+    lng: 110.384034,
     note: 'Lapangan rumput, ramai sore hari',
   ),
 
@@ -87,8 +87,8 @@ const List<LocationData> dummyLocations = <LocationData>[
   LocationData(
     name: 'Stadion Mandala Krida',
     type: 'Stadion',
-    lat: -7.7987,
-    lng: 110.3778,
+    lat: -7.801588,
+    lng: 110.393244,
     note: 'Stadion utama kota, keliling lintasan',
   ),
   LocationData(
@@ -101,8 +101,8 @@ const List<LocationData> dummyLocations = <LocationData>[
   LocationData(
     name: 'Stadion Kridosono',
     type: 'Stadion',
-    lat: -7.7871,
-    lng: 110.3696,
+    lat: -7.79919,
+    lng: 110.374281,
     note: 'Lapangan kota dekat Tugu',
   ),
   LocationData(
@@ -115,8 +115,8 @@ const List<LocationData> dummyLocations = <LocationData>[
   LocationData(
     name: 'Alun-Alun Kidul',
     type: 'Taman',
-    lat: -7.8109,
-    lng: 110.3646,
+    lat: -7.811833,
+    lng: 110.363181,
     note: 'Area plaza, cocok sore/malam',
   ),
 
