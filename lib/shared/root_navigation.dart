@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../core/theme/app_colors.dart';
+import '../core/theme/app_decorations.dart';
 import '../models/user.dart';
 import '../services/prefs_service.dart';
 import '../features/run/views/run_screen.dart';
@@ -51,41 +51,42 @@ class _RootNavigationState extends State<RootNavigation> {
 
     return Scaffold(
       body: IndexedStack(index: _selectedIndex, children: screens),
-      // Garis rambut di atas bar supaya bar terpisah dari konten tanpa bayangan.
-      bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
-          color: AppColors.surface,
-          border: Border(top: BorderSide(color: AppColors.border)),
-        ),
-        child: SafeArea(
-          top: false,
-          child: BottomNavigationBar(
-            currentIndex: _selectedIndex,
-            onTap: (index) => setState(() => _selectedIndex = index),
-            backgroundColor: Colors.transparent,
-            elevation: 0,
-            items: const [
-              BottomNavigationBarItem(
-                icon: Icon(Icons.directions_run_outlined),
-                activeIcon: Icon(Icons.directions_run),
-                label: 'Run',
-              ),
-              BottomNavigationBarItem(
-                icon: Icon(Icons.fitness_center_outlined),
-                activeIcon: Icon(Icons.fitness_center),
-                label: 'Latihan',
-              ),
-              BottomNavigationBarItem(
-                icon: Icon(Icons.place_outlined),
-                activeIcon: Icon(Icons.place),
-                label: 'Nearby',
-              ),
-              BottomNavigationBarItem(
-                icon: Icon(Icons.person_outline),
-                activeIcon: Icon(Icons.person),
-                label: 'Profile',
-              ),
-            ],
+      // Bar navigasi dibuat "mengambang": kartu putih membulat dengan bayangan,
+      // bukan bar yang menempel di tepi layar. Ini yang paling terasa modern.
+      bottomNavigationBar: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+        child: Container(
+          decoration: AppDecorations.card(radius: 22, elevated: true),
+          child: SafeArea(
+            top: false,
+            child: BottomNavigationBar(
+              currentIndex: _selectedIndex,
+              onTap: (index) => setState(() => _selectedIndex = index),
+              backgroundColor: Colors.transparent,
+              elevation: 0,
+              items: const [
+                BottomNavigationBarItem(
+                  icon: Icon(Icons.directions_run_outlined),
+                  activeIcon: Icon(Icons.directions_run),
+                  label: 'Run',
+                ),
+                BottomNavigationBarItem(
+                  icon: Icon(Icons.fitness_center_outlined),
+                  activeIcon: Icon(Icons.fitness_center),
+                  label: 'Latihan',
+                ),
+                BottomNavigationBarItem(
+                  icon: Icon(Icons.place_outlined),
+                  activeIcon: Icon(Icons.place),
+                  label: 'Nearby',
+                ),
+                BottomNavigationBarItem(
+                  icon: Icon(Icons.person_outline),
+                  activeIcon: Icon(Icons.person),
+                  label: 'Profile',
+                ),
+              ],
+            ),
           ),
         ),
       ),

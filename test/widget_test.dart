@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:geezus/core/theme/app_theme.dart';
@@ -7,10 +7,10 @@ import 'package:geezus/models/workout_run.dart';
 
 void main() {
   // Test 1: Tema ter-render tanpa throw
-  testWidgets('AppTheme.dark ter-render tanpa throw', (tester) async {
+  testWidgets('AppTheme.light ter-render tanpa throw', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.dark,
+        theme: AppTheme.light,
         home: const Scaffold(),
       ),
     );
@@ -22,7 +22,7 @@ void main() {
   testWidgets('AppTextField menampilkan label Username', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.dark,
+        theme: AppTheme.light,
         home: const Scaffold(
           body: Padding(
             padding: EdgeInsets.all(16),

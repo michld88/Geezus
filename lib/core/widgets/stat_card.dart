@@ -69,7 +69,7 @@ class StatCard extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.textDim,
+                    color: AppColors.textMuted,
                   ),
                 ),
               ],
@@ -81,10 +81,10 @@ class StatCard extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
-              fontSize: 9.5,
+              fontSize: 10,
               fontWeight: FontWeight.w700,
               letterSpacing: 0.9,
-              color: AppColors.textDim,
+              color: AppColors.textMuted,
             ),
           ),
         ],

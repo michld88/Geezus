@@ -3,22 +3,26 @@ import 'package:flutter/material.dart';
 import 'app_colors.dart';
 import 'app_decorations.dart';
 
-/// Tema global. Aplikasi ini **hanya** punya mode gelap.
+/// Tema global. Aplikasi ini **hanya** punya mode terang.
 ///
 /// Semua komponen Material distyle di sini, jadi layar tidak perlu menulis
 /// ulang border, radius, atau padding input satu per satu.
+///
+/// Warna TIDAK ditulis di file ini — ambil dari [AppColors]. Saat live coding,
+/// cukup ubah `app_colors.dart`, file ini tidak perlu disentuh.
 abstract class AppTheme {
-  static ThemeData get dark {
-    const scheme = ColorScheme.dark(
-      primary: AppColors.primaryLight,
+  static ThemeData get light {
+    const scheme = ColorScheme.light(
+      primary: AppColors.primary,
       onPrimary: Colors.white,
-      primaryContainer: AppColors.primaryDeep,
-      onPrimaryContainer: Colors.white,
+      primaryContainer: Color(0xFFE7E3FF),
+      onPrimaryContainer: AppColors.primaryDeep,
       secondary: AppColors.action,
-      onSecondary: Color(0xFF00211A),
+      onSecondary: Colors.white,
       surface: AppColors.surface,
       onSurface: AppColors.textMain,
       surfaceContainerHighest: AppColors.surfaceHigh,
+      onSurfaceVariant: AppColors.textMuted,
       error: AppColors.danger,
       onError: Colors.white,
       outline: AppColors.borderStrong,
@@ -104,7 +108,7 @@ abstract class AppTheme {
 
     return ThemeData(
       useMaterial3: true,
-      brightness: Brightness.dark,
+      brightness: Brightness.light,
       colorScheme: scheme,
       scaffoldBackgroundColor: AppColors.bg,
       canvasColor: AppColors.bg,
@@ -150,7 +154,7 @@ abstract class AppTheme {
           horizontal: 18,
           vertical: 18,
         ),
-        hintStyle: const TextStyle(color: AppColors.textDim, fontSize: 14),
+        hintStyle: const TextStyle(color: AppColors.textMuted, fontSize: 14),
         labelStyle: const TextStyle(color: AppColors.textMuted, fontSize: 14),
         floatingLabelStyle: const TextStyle(
           color: AppColors.primaryLight,
@@ -235,7 +239,7 @@ abstract class AppTheme {
         elevation: 0,
         type: BottomNavigationBarType.fixed,
         selectedItemColor: AppColors.primaryLight,
-        unselectedItemColor: AppColors.textDim,
+        unselectedItemColor: AppColors.textMuted,
         selectedLabelStyle: TextStyle(
           fontSize: 11,
           fontWeight: FontWeight.w700,
@@ -251,7 +255,7 @@ abstract class AppTheme {
 
       // ------------------------------------------------------------ Overlay
       dialogTheme: DialogThemeData(
-        backgroundColor: AppColors.surfaceAlt,
+        backgroundColor: AppColors.surface,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         shape: RoundedRectangleBorder(
@@ -271,7 +275,7 @@ abstract class AppTheme {
         ),
       ),
       bottomSheetTheme: const BottomSheetThemeData(
-        backgroundColor: AppColors.surfaceAlt,
+        backgroundColor: AppColors.surface,
         surfaceTintColor: Colors.transparent,
         showDragHandle: true,
         dragHandleColor: AppColors.borderStrong,
@@ -281,18 +285,20 @@ abstract class AppTheme {
           ),
         ),
       ),
+      // Snackbar dibuat GELAP di tengah aplikasi terang: kontras tinggi dan
+      // tetap terbaca untuk pesan error yang latarnya merah tua.
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: AppColors.surfaceHigh,
+        backgroundColor: AppColors.textMain,
+        actionTextColor: AppColors.primaryLight,
         contentTextStyle: const TextStyle(
           fontSize: 13,
-          color: AppColors.textMain,
+          color: Colors.white,
         ),
         elevation: 0,
         insetPadding: const EdgeInsets.all(16),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
-          side: const BorderSide(color: AppColors.borderStrong),
         ),
       ),
 
@@ -318,27 +324,32 @@ abstract class AppTheme {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
       ),
-      sliderTheme: const SliderThemeData(
+      sliderTheme: SliderThemeData(
         activeTrackColor: AppColors.primaryLight,
         inactiveTrackColor: AppColors.surfaceHigh,
         thumbColor: AppColors.primaryLight,
-        overlayColor: Color(0x338B7CFF),
+        overlayColor: AppColors.primary.withValues(alpha: 0.20),
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.selected)
               ? Colors.white
-              : AppColors.textDim,
+              : AppColors.surface,
         ),
         trackColor: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.selected)
               ? AppColors.primary
               : AppColors.surfaceHigh,
         ),
+        trackOutlineColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? Colors.transparent
+              : AppColors.borderStrong,
+        ),
       ),
       dropdownMenuTheme: DropdownMenuThemeData(
         menuStyle: MenuStyle(
-          backgroundColor: const WidgetStatePropertyAll(AppColors.surfaceAlt),
+          backgroundColor: const WidgetStatePropertyAll(AppColors.surface),
           surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
           shape: WidgetStatePropertyAll(
             RoundedRectangleBorder(
@@ -349,11 +360,11 @@ abstract class AppTheme {
         ),
       ),
       datePickerTheme: const DatePickerThemeData(
-        backgroundColor: AppColors.surfaceAlt,
+        backgroundColor: AppColors.surface,
         surfaceTintColor: Colors.transparent,
       ),
       timePickerTheme: const TimePickerThemeData(
-        backgroundColor: AppColors.surfaceAlt,
+        backgroundColor: AppColors.surface,
       ),
     );
   }

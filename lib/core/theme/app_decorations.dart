@@ -12,7 +12,10 @@ abstract class AppDecorations {
   static const double radiusMd = 18;
   static const double radiusLg = 24;
 
-  /// Kartu permukaan: gradien tipis + garis rambut.
+  /// Kartu permukaan: putih + garis rambut + bayangan lembut.
+  ///
+  /// Di tema terang bayangan ini yang membuat kartu "terangkat" dari kanvas.
+  /// [elevated] menambah bayangan berwarna merek (untuk kartu sorotan).
   static BoxDecoration card({
     double radius = radiusMd,
     Gradient? gradient,
@@ -26,17 +29,30 @@ abstract class AppDecorations {
       borderRadius: BorderRadius.circular(radius),
       border: Border.all(color: borderColor ?? AppColors.border),
       boxShadow: elevated
-          ? glowFor(AppColors.primary, opacity: 0.16, blur: 28, dy: 12)
-          : null,
+          ? glowFor(AppColors.primary, opacity: 0.18, blur: 26, dy: 12)
+          : [
+              BoxShadow(
+                color: AppColors.shadow,
+                blurRadius: 20,
+                offset: const Offset(0, 8),
+              ),
+            ],
     );
   }
 
-  /// Panel hero: gradien merek gelap + garis lebih terang.
+  /// Panel hero: gradien terang + garis + bayangan tipis.
   static BoxDecoration hero({double radius = radiusLg}) {
     return BoxDecoration(
       gradient: AppColors.heroGradient,
       borderRadius: BorderRadius.circular(radius),
       border: Border.all(color: AppColors.border),
+      boxShadow: [
+        BoxShadow(
+          color: AppColors.shadow,
+          blurRadius: 24,
+          offset: const Offset(0, 10),
+        ),
+      ],
     );
   }
 
@@ -63,11 +79,14 @@ abstract class AppDecorations {
   }
 
   /// Bayangan berwarna — dipakai tombol utama & elemen aktif.
+  ///
+  /// Di tema terang opasitasnya lebih rendah dari tema gelap: kalau terlalu
+  /// pekat, tombol ungu terlihat "kotor" di atas latar putih.
   static List<BoxShadow> glowFor(
     Color color, {
-    double opacity = 0.32,
-    double blur = 24,
-    double dy = 10,
+    double opacity = 0.22,
+    double blur = 20,
+    double dy = 8,
   }) {
     return [
       BoxShadow(

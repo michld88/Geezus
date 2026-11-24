@@ -25,13 +25,15 @@ class _RunScreenState extends State<RunScreen> {
   String _unit = 'km';
 
   // 6 kartu workout library - konten statis aplikasi
+  // Tiap kartu punya warna aksen sendiri supaya enam ikon tidak terlihat sama.
+  // Warnanya tetap diambil dari AppColors, jadi ikut berubah saat tema diubah.
   static const _library = [
-    {'name': 'Easy Run', 'icon': Icons.directions_walk},
-    {'name': 'Interval', 'icon': Icons.bolt},
-    {'name': 'Tempo Run', 'icon': Icons.speed},
-    {'name': 'Long Run', 'icon': Icons.route},
-    {'name': 'Recovery', 'icon': Icons.self_improvement},
-    {'name': 'Hill Run', 'icon': Icons.terrain},
+    {'name': 'Easy Run', 'icon': Icons.directions_walk, 'accent': AppColors.action},
+    {'name': 'Interval', 'icon': Icons.bolt, 'accent': AppColors.warning},
+    {'name': 'Tempo Run', 'icon': Icons.speed, 'accent': AppColors.info},
+    {'name': 'Long Run', 'icon': Icons.route, 'accent': AppColors.primary},
+    {'name': 'Recovery', 'icon': Icons.self_improvement, 'accent': AppColors.primaryLight},
+    {'name': 'Hill Run', 'icon': Icons.terrain, 'accent': AppColors.primaryDeep},
   ];
 
   static const _months = [
@@ -163,7 +165,9 @@ class _RunScreenState extends State<RunScreen> {
               : totalDist.toStringAsFixed(2);
 
           return SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(18, 6, 18, 96),
+            // Bawah 140: memberi ruang untuk FAB (56 px) + bar navigasi
+            // mengambang, supaya kartu terakhir tidak tertutup tombol.
+            padding: const EdgeInsets.fromLTRB(18, 6, 18, 140),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -211,25 +215,25 @@ class _RunScreenState extends State<RunScreen> {
                         ),
                       ),
                       const SizedBox(width: 14),
-                      // Blok tanggal
+                      // Blok tanggal: sengaja TANPA garis tepi supaya tidak
+                      // terbaca seperti kolom isian — pakai latar ungu muda.
                       Container(
-                        width: 50,
-                        padding: const EdgeInsets.symmetric(vertical: 9),
+                        width: 52,
+                        padding: const EdgeInsets.symmetric(vertical: 10),
                         decoration: BoxDecoration(
-                          color: AppColors.surfaceHigh.withValues(alpha: 0.55),
+                          color: AppColors.primary.withValues(alpha: 0.10),
                           borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: AppColors.border),
                         ),
                         child: Column(
                           children: [
                             Text(
                               '${now.day}',
                               style: const TextStyle(
-                                fontSize: 19,
+                                fontSize: 20,
                                 fontWeight: FontWeight.w800,
                                 letterSpacing: -0.8,
                                 height: 1.1,
-                                color: AppColors.textMain,
+                                color: AppColors.primaryDeep,
                               ),
                             ),
                             const SizedBox(height: 2),
@@ -239,7 +243,7 @@ class _RunScreenState extends State<RunScreen> {
                                 fontSize: 9,
                                 fontWeight: FontWeight.w700,
                                 letterSpacing: 1.2,
-                                color: AppColors.textDim,
+                                color: AppColors.primaryLight,
                               ),
                             ),
                           ],
@@ -292,28 +296,27 @@ class _RunScreenState extends State<RunScreen> {
                   physics: const NeverScrollableScrollPhysics(),
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 2,
-                    mainAxisSpacing: 10,
-                    crossAxisSpacing: 10,
-                    childAspectRatio: 2.45,
+                    mainAxisSpacing: 12,
+                    crossAxisSpacing: 12,
+                    childAspectRatio: 2.3,
                   ),
                   itemCount: _library.length,
                   itemBuilder: (_, i) {
                     final item = _library[i];
+                    final accent = item['accent'] as Color;
                     return Container(
                       padding: const EdgeInsets.symmetric(horizontal: 11),
                       decoration: AppDecorations.card(radius: 14),
                       child: Row(
                         children: [
                           Container(
-                            width: 30,
-                            height: 30,
-                            decoration: AppDecorations.iconChip(
-                              color: AppColors.primaryLight,
-                            ),
+                            width: 32,
+                            height: 32,
+                            decoration: AppDecorations.iconChip(color: accent),
                             child: Icon(
                               item['icon'] as IconData,
-                              color: AppColors.primaryLight,
-                              size: 16,
+                              color: accent,
+                              size: 17,
                             ),
                           ),
                           const SizedBox(width: 9),
@@ -344,8 +347,9 @@ class _RunScreenState extends State<RunScreen> {
                 ),
                 if (runBox.isEmpty)
                   const EmptyState(
+                    compact: true,
                     title: 'Belum ada catatan lari',
-                    subtitle: 'Tekan tombol + untuk mulai mencatat.',
+                    subtitle: 'Tekan tombol + untuk mulai mencatat sesi pertamamu.',
                   )
                 else
                   ListView.builder(
@@ -433,17 +437,34 @@ class _RunScreenState extends State<RunScreen> {
           );
         },
       ),
-      floatingActionButton: FloatingActionButton(
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
-        elevation: 0,
-        highlightElevation: 0,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        onPressed: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => const AddRunScreen()),
+      // FAB bergradien + pendar: satu-satunya tombol paling penting di layar ini,
+      // jadi harus paling menonjol. Latar FAB dibuat transparan agar gradien
+      // dari Container yang terlihat.
+      floatingActionButton: Container(
+        decoration: BoxDecoration(
+          gradient: AppColors.brandGradient,
+          borderRadius: BorderRadius.circular(18),
+          boxShadow: AppDecorations.glowFor(
+            AppColors.primary,
+            opacity: 0.34,
+            blur: 22,
+            dy: 10,
+          ),
         ),
-        child: const Icon(Icons.add, color: Colors.white),
+        child: FloatingActionButton(
+          backgroundColor: Colors.transparent,
+          foregroundColor: Colors.white,
+          elevation: 0,
+          highlightElevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+          ),
+          onPressed: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const AddRunScreen()),
+          ),
+          child: const Icon(Icons.add, color: Colors.white),
+        ),
       ),
     );
   }

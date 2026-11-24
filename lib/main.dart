@@ -30,7 +30,7 @@ class GeezusApp extends StatelessWidget {
     return MaterialApp(
       title: 'Geezus',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.dark,
+      theme: AppTheme.light,
       home: const AuthGate(),
     );
   }

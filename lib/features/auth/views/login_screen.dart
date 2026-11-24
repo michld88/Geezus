@@ -87,7 +87,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 height: 320,
                 decoration: AppDecorations.glowCircle(
                   AppColors.primary,
-                  opacity: 0.28,
+                  opacity: 0.22,
                 ),
               ),
             ),
@@ -99,9 +99,11 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Container(
                 width: 300,
                 height: 300,
+                // Biru, bukan hijau: di latar putih, ungu + hijau terlihat
+                // seperti dua tema yang tabrakan.
                 decoration: AppDecorations.glowCircle(
-                  AppColors.action,
-                  opacity: 0.12,
+                  AppColors.info,
+                  opacity: 0.10,
                 ),
               ),
             ),
