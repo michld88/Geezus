@@ -575,18 +575,22 @@ selalu lewat service ini.
 
 ## O2-09 · `data/dummy_locations.dart`
 
-**Tujuan:** 5 titik latihan untuk uji LBS (Modul VII-C).
+**Status: SELESAI (v3.4) — 14 titik, bukan 5 lagi.** Lihat dokumen induk §15.1.
 
-**Isi wajib:** persis dokumen induk §5.10 + 5 lokasi **di sekitar Yogyakarta** dengan koordinat
-yang masuk akal (lat ±-7.7..-7.9, lng ±110.3..110.4). Contoh nama:
-`Track Lari UPN`, `GOR Among Rogo`, `Alun-Alun Kidul`, `Taman Sinduadi`, `Stadion Mandala Krida`.
+**Tujuan:** titik latihan untuk uji LBS (Modul VII-C).
 
-**Penting:** minimal **1 lokasi berjarak < 150 m** dari titik tempat kamu biasa menguji
-(atur setelah tahu koordinat GPS HP-mu), supaya fitur "highlight hijau" bisa didemokan.
+**Isi:** persis dokumen induk §5.10 + **14 titik lari nyata** di Sleman / Kota / Bantul,
+koordinat asli (lat ±-7.7..-7.9, lng ±110.3..110.4), plus field `note` berisi keterangan
+singkat ("Track tartan 400 m, 6 lintasan").
+
+**Penting:** jarak dihitung dari GPS asli, jadi untuk mendemokan status hijau `< 150 m`
+(`kNearbyThresholdMeters`) kamu harus benar-benar berada di dekat salah satu titik —
+atau geser koordinat satu titik ke posisimu saat menguji.
 
 **Kriteria selesai:**
-- [ ] 5 item, semua punya `name`, `type`, `lat`, `lng`
-- [ ] `const List<LocationData> dummyLocations` (bisa di-`const`)
+- [x] 14 item, semua punya `name`, `type`, `lat`, `lng`, `note`
+- [x] `const List<LocationData> dummyLocations` (bisa di-`const`)
+- [x] `kNearbyThresholdMeters = 150`
 
 ---
 

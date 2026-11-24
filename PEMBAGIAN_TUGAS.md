@@ -1,6 +1,6 @@
 # GEEZUS — DOKUMEN INDUK PROYEK
 
-> **Status dokumen:** v3.3 · **Sumber kebenaran tunggal (single source of truth)**
+> **Status dokumen:** v3.4 · **Sumber kebenaran tunggal (single source of truth)**
 > **Dibaca oleh:** Orang 1, Orang 2, dan AI agent masing-masing
 > **Jangan diubah tanpa kesepakatan kedua pihak.** Kalau ada yang perlu diubah, ubah di sini dulu, baru di file tugas.
 
@@ -190,6 +190,7 @@ geezus/
 │   │       ├── app_button.dart                    [O1]
 │   │       ├── stat_card.dart                     [O1]
 │   │       ├── section_header.dart                [O1]
+│   │       ├── remote_image.dart                  [O2 · v3.4]
 │   │       └── empty_state.dart                   [O2]
 │   ├── models/
 │   │   ├── user.dart                              [O1]
@@ -464,15 +465,19 @@ class LocationService {
 ```dart
 class LocationData {
   final String name;
-  final String type;      // 'Track' | 'Gym' | 'Taman'
+  final String type;      // 'Track' | 'Stadion' | 'Taman' | 'Lapangan' | 'GOR' | 'Embung'
   final double lat;
   final double lng;
+  final String note;      // keterangan singkat, boleh kosong
   const LocationData({required this.name, required this.type,
-                      required this.lat, required this.lng});
+                      required this.lat, required this.lng, this.note = ''});
 }
 
-/// 5 lokasi di sekitar Yogyakarta.
+/// Titik lari di Yogyakarta — 14 titik, lihat §15.1 untuk daftarnya.
 const List<LocationData> dummyLocations = [ /* O2-09 */ ];
+
+/// Jarak (meter) di bawah ini dianggap "sudah di lokasi".
+const double kNearbyThresholdMeters = 150;
 ```
 
 ### 5.11 Konstanta bersama
@@ -843,6 +848,7 @@ Proyek dianggap selesai kalau **semua** baris ini ✅:
 | v3.1 | 23 Nov 2026 | Audit hasil kerja Orang 1 (commit `8e752a7`) — 3 penyimpangan diperbaiki: (1) `EmptyState` tidak sesuai kontrak §5.3, (2) `GridView.builder` di `profile_screen` melanggar Modul II-21, (3) aset `logo_geezus.png` & `empty_state.png` belum ada. Ditambah catatan API v23 (`named parameter`) di §5.8. |
 | v3.2 | 23 Nov 2026 | **Rombak UI jadi modern.** Design token baru (`app_decorations.dart`), tema global ditulis ulang, 5 komponen di-restyle, semua layar di-restyle. **Tidak ada perubahan logika/fitur** — peta Modul I–VII tetap 100%. Detail di §14. |
 | v3.3 | 23 Nov 2026 | **Perbaikan gambar latihan yang tidak muncul.** Akar masalah: (1) daftar memakai `images[0].image` yang bisa **3,4 MB** sehingga lambat/terlihat kosong, (2) `exercises_fallback.json` berisi URL gambar **karangan** yang semuanya 404, (3) di web wger tidak mengirim CORS. Perbaikan: pakai `thumbnails.small`/`medium` + `cacheWidth` + `webHtmlElementStrategy`, dan data cadangan digenerate ulang dari API asli. |
+| v3.4 | 23 Nov 2026 | **LBS jadi fungsional + gambar dibuat tahan gagal.** (1) `dummy_locations.dart` naik dari 5 → **14 titik lari** di Sleman/Kota/Bantul, tiap titik punya `note`. (2) `nearby_screen` dirombak: daftar titik **langsung tampil** walau GPS belum diukur, titik bisa **dipilih**, ada kartu **jarak + estimasi jalan kaki**, status `DIPILIH` / `DEKAT` (<150 m) di tiap baris. (3) Widget baru `core/widgets/remote_image.dart`: skeleton, retry otomatis sekali, tap-untuk-coba-lagi. (4) `prefer` (web) / `fallback` (Android) untuk CORS. Detail di §15. |
 
 ---
 
@@ -975,4 +981,106 @@ notifikasi tetap harus diuji di HP fisik.
 
 ---
 
-*Dokumen induk v3.3 — jangan diubah tanpa kesepakatan. Perubahan wajib masuk §13.*
+## 15. LBS + GAMBAR TAHAN GAGAL (v3.4)
+
+### 15.1 Titik lari: 5 → 14
+
+`data/dummy_locations.dart` sekarang memuat **14 titik lari nyata** di Yogyakarta, semuanya
+punya koordinat asli (bukan karangan) dan bisa dipakai untuk mengukur jarak:
+
+| Wilayah | Titik |
+|---|---|
+| Sleman (8) | Track Lari UPN, Jogging Track Babarsari, Stadion Maguwoharjo, Embung Tambakboyo, Lapangan Denggung, Taman Sinduadi, GOR UNY, Lapangan Pancasila UGM |
+| Kota (5) | Stadion Mandala Krida, GOR Among Rogo, Stadion Kridosono, Taman Pelangi, Alun-Alun Kidul |
+| Bantul (1) | Stadion Sultan Agung |
+
+`LocationData` dapat field baru `note` (keterangan singkat, mis. "Track tartan 400 m, 6 lintasan").
+
+**Untuk menambah titik:** cukup tambah satu entri di list — semua layar ikut otomatis karena
+jumlah, urutan, dan jarak dihitung dari list ini (`kNearbyThresholdMeters = 150`).
+
+### 15.2 Alur layar Nearby
+
+```
+buka tab Nearby
+   ├─ daftar 14 titik LANGSUNG tampil (jarak = "belum diukur")
+   ├─ titik pertama otomatis terpilih
+   └─ kalau izin GPS sudah pernah diberikan → jarak diukur diam-diam (_autoMeasure)
+         kalau belum → user menekan "Cek Lokasi Saya" (tidak memaksa dialog izin)
+
+pilih titik lain → kartu "Lokasi Dipilih" + SnackBar memperbarui jarak
+tombol berubah jadi "Ukur Ulang Jarak" setelah jarak terukur
+```
+
+Tiga keadaan baris di daftar:
+
+| Keadaan | Tampilan |
+|---|---|
+| `DIPILIH` | gradien ungu + `Icons.check_circle` + border 1.4 |
+| `DEKAT` (< 150 m) | gradien hijau + `Icons.near_me` |
+| biasa | kartu standar |
+
+Kartu "Lokasi Dipilih" menampilkan angka besar (`m` kalau < 1 km, `km` 1 desimal),
+label `JARAK DARI POSISIMU`, estimasi jalan kaki (`jarak / 80 m per menit`), dan pil hijau
+"Kamu sudah di area ini — siap mulai lari." bila < 150 m.
+
+### 15.3 `_NearbyEntry.distanceMeters` bertipe **nullable**
+
+Sebelum GPS diukur, jarak **tidak ada** — bukan 0. Karena itu `distanceMeters` adalah
+`double?` dan turunannya (`isMeasured`, `isVeryClose`, `walkingEstimate`) menjaga nilai null.
+Jangan diganti jadi `0.0`: nanti titik terjauh terlihat "sudah sampai".
+
+Pengurutan `terdekat dulu` hanya dilakukan kalau posisi ada; tanpa posisi urutannya tetap
+seperti di file data.
+
+### 15.4 `core/widgets/remote_image.dart`
+
+Satu-satunya cara menampilkan gambar dari internet. Jangan pakai `Image.network` langsung.
+
+```dart
+RemoteImage(
+  url: exercise.thumbnailUrl,   // thumbnails.small 200×200, BUKAN images[0].image
+  width: 58, height: 58,
+  cacheWidth: 116,              // 58 dp × 2 untuk layar retina
+  fallbackIcon: Icons.fitness_center,
+)
+```
+
+Yang ditangani widget ini:
+
+1. **Skeleton** gradien selama memuat, lalu fade-in — tidak ada kotak kosong.
+2. **Retry otomatis satu kali** lewat `addPostFrameCallback` saat gagal.
+3. Kalau tetap gagal → ikon + tulisan "Coba lagi" yang bisa ditekan.
+4. `url` kosong → ikon biasa tanpa tombol (memang tidak ada gambar, bukan gagal).
+5. `webHtmlElementStrategy`:
+   - web → `prefer` (server wger tidak mengirim CORS untuk `/media/`, jadi elemen `<img>`
+     HTML yang diunduh browser dipakai lebih dulu)
+   - Android → `fallback` (tidak ada CORS di Android)
+
+### 15.5 Prefetch thumbnail, 2 per giliran
+
+`exercise_screen` memanggil `_prefetchThumbnails()` yang melakukan `precacheImage` **dua
+gambar sekaligus** supaya tidak menembak 18 permintaan berbarengan. Jangan naikkan tanpa
+mengukur — wger membatasi laju permintaan.
+
+### 15.6 Kenapa ada baris yang gambarnya "kosong"
+
+Sebagian ilustrasi wger adalah **gambar garis hitam di atas latar putih** (contoh:
+`Bench-press-1.png` — hanya 14% piksel yang berisi tinta). Di ukuran 58×58 di atas tema
+gelap, gambar seperti itu terlihat seperti kotak kosong padahal **berhasil dimuat**.
+
+Cara memastikan sebuah gambar benar-benar gagal, jangan menebak dari tampilan:
+
+```js
+// di console browser
+[...document.querySelectorAll('img')].map(i => [i.naturalWidth, i.currentSrc])
+// naturalWidth > 0  → gambar BERHASIL diunduh dan didekode
+```
+
+Latihan yang **tidak punya foto sama sekali** di wger (±40% dari 979 latihan) memakai
+`_NoPhotoBadge` — kotak abu-abu berisi huruf pertama nama latihan, supaya beda dengan
+"gagal dimuat" yang menampilkan ikon + tombol "Coba lagi".
+
+---
+
+*Dokumen induk v3.4 — jangan diubah tanpa kesepakatan. Perubahan wajib masuk §13.*

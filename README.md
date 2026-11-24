@@ -2,6 +2,9 @@
 
 Aplikasi mobile Flutter untuk mencatat sesi lari dan memantau progres olahraga secara personal.
 
+**Empat tab:** Run (beranda + riwayat), Latihan (katalog 979 gerakan dari API wger.de),
+Nearby (14 titik lari Yogyakarta + jarak dari posisimu), Profil.
+
 ---
 
 ## Cara Menjalankan
@@ -48,6 +51,9 @@ dengan Android.
 
 > Gambar latihan memakai **thumbnail wger 200×200** (±8–25 KB), bukan gambar asli
 > (bisa 3 MB). Detail memakai thumbnail 400×400. Ini yang membuat daftar terasa instan.
+>
+> Latihan yang tidak punya foto di wger ditandai kotak berhuruf awal nama — bukan tanda
+> gagal muat. Ilustrasi wger berlatar putih, jadi sebagian tampak pucat; itu aslinya.
 
 ---
 
@@ -150,6 +156,8 @@ Beberapa fitur Modul VII **tidak bisa diverifikasi di emulator**. Lakukan di HP 
 | `SocketException` saat buka Latihan | Tidak ada internet / `INTERNET` permission hilang | Nyalakan internet; pastikan permission ada di `src/main/AndroidManifest.xml` |
 | Daftar latihan kosong terus | `wger.de` lambat atau membatasi request | Tunggu, tekan *Coba Lagi*, atau cek banner fallback |
 | Gambar latihan tidak muncul (kotak ikon) | `thumbnails` kosong / URL gambar gagal dimuat | Cek koneksi. Kalau semua kartu ikon, jalankan `flutter run` dan lihat log — biasanya `SocketException` |
+| Sebagian gambar terlihat seperti kotak putih kosong | **Normal.** Ilustrasi wger berupa garis hitam di latar putih; di ukuran 58×58 tampak kosong padahal termuat | Verifikasi di console browser: `[...document.querySelectorAll('img')].map(i => i.naturalWidth)` — kalau > 0 berarti gambar berhasil |
+| Kotak abu-abu berisi satu huruf | Latihan itu memang **tidak punya foto** di wger (sekitar 40% dari 979 latihan) | Bukan error — huruf awal nama latihan adalah penanda "tanpa foto", beda dengan gagal muat yang menampilkan ikon + *Coba lagi* |
 | `Unsupported operation: Platform._operatingSystem` | Fitur GPS/notifikasi dijalankan di web/desktop | Jalankan di Android (`flutter run -d <device>`) |
 | Notifikasi tidak muncul | Izin notifikasi belum diberikan | Setelan HP → Aplikasi → Geezus → Notifikasi → izinkan |
 | Adapter Hive tidak ditemukan | `workout_run.g.dart` belum di-generate | `dart run build_runner build --delete-conflicting-outputs` |

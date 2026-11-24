@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_decorations.dart';
 import '../../../core/widgets/empty_state.dart';
+import '../../../core/widgets/remote_image.dart';
 import '../../../models/exercise.dart';
 import '../../../services/api_service.dart';
 import 'exercise_detail_screen.dart';
@@ -53,6 +54,7 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
         _all = data;
         _isLoading = false;
       });
+      _prefetchThumbnails(data);
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -60,6 +62,32 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
         _all = const [];
         _isLoading = false;
       });
+    }
+  }
+
+  /// Ambil thumbnail lebih dulu di latar belakang supaya saat user menggulir,
+  /// gambarnya sudah siap di ImageCache — tidak muncul skeleton satu per satu.
+  ///
+  /// Dibatasi 2 permintaan sekaligus supaya wger.de tidak dibanjiri 20 request
+  /// berbarengan (server menolak/melambat kalau koneksi terlalu banyak).
+  Future<void> _prefetchThumbnails(List<Exercise> data) async {
+    final urls = data
+        .map((e) => e.thumbnailUrl)
+        .where((u) => u.isNotEmpty)
+        .toList();
+
+    for (var i = 0; i < urls.length; i += 2) {
+      if (!mounted) return;
+      final batch = urls.skip(i).take(2);
+      await Future.wait(
+        batch.map(
+          (url) => precacheImage(
+            ResizeImage(NetworkImage(url), width: 116),
+            context,
+            onError: (_, _) {}, // gagal satu gambar tidak boleh memutus sisanya
+          ),
+        ),
+      );
     }
   }
 
@@ -77,6 +105,7 @@ class _ExerciseScreenState extends State<ExerciseScreen> {
       _isLoading = false;
       _error = data.isEmpty ? 'Data cadangan tidak terbaca' : null;
     });
+    _prefetchThumbnails(data);
   }
 
   List<Exercise> get _filtered {
@@ -289,34 +318,19 @@ class _ExerciseTile extends StatelessWidget {
             width: 58,
             height: 58,
             child: exercise.hasImage
-                ? Image.network(
-                    // Thumbnail 200×200 (±25 KB), BUKAN gambar penuh.
-                    exercise.thumbnailUrl,
-                    fit: BoxFit.cover,
+                ? RemoteImage(
+                    // Thumbnail 200×200 (±25 KB), BUKAN gambar penuh yang bisa 3 MB.
+                    url: exercise.thumbnailUrl,
+                    width: 58,
+                    height: 58,
                     // Dekode di ukuran tampil (58 dp × 2 untuk layar retina).
                     cacheWidth: 116,
-                    gaplessPlayback: true,
-                    // Di web wger tidak mengirim header CORS; strategi ini
-                    // membuat Flutter jatuh ke tag <img> sehingga gambar tetap
-                    // tampil di browser. Tidak berpengaruh di Android.
-                    webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
-                    loadingBuilder: (context, child, progress) {
-                      if (progress == null) return child;
-                      return Container(
-                        color: AppColors.surfaceHigh,
-                        child: const Center(
-                          child: SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          ),
-                        ),
-                      );
-                    },
-                    errorBuilder: (context, error, stackTrace) =>
-                        _placeholder(),
+                    fallbackIcon: Icons.fitness_center,
+                    fallbackColor: AppColors.primaryLight,
                   )
-                : _placeholder(),
+                // Sebagian latihan di wger.de memang tidak punya foto. Placeholder
+                // berhuruf ini menandakan "tidak ada foto", bukan "gagal dimuat".
+                : _NoPhotoBadge(name: exercise.name),
           ),
         ),
         title: Text(
@@ -380,14 +394,38 @@ class _ExerciseTile extends StatelessWidget {
       ),
     );
   }
+}
 
-  Widget _placeholder() {
+/// Placeholder untuk latihan yang tidak punya foto di wger.de.
+///
+/// Bedanya dengan [RemoteImage] yang gagal dimuat: tidak ada tombol "Coba lagi",
+/// karena memang tidak ada yang bisa dimuat.
+class _NoPhotoBadge extends StatelessWidget {
+  final String name;
+
+  const _NoPhotoBadge({required this.name});
+
+  @override
+  Widget build(BuildContext context) {
+    final initial = name.trim().isEmpty ? '?' : name.trim()[0].toUpperCase();
     return Container(
-      decoration: AppDecorations.iconChip(color: AppColors.primaryLight),
-      child: const Icon(
-        Icons.fitness_center,
-        size: 22,
-        color: AppColors.primaryLight,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AppColors.surfaceHigh, AppColors.surfaceAlt],
+        ),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Text(
+        initial,
+        style: const TextStyle(
+          fontSize: 22,
+          fontWeight: FontWeight.w800,
+          color: AppColors.textDim,
+        ),
       ),
     );
   }

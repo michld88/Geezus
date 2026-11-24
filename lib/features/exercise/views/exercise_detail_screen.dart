@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_decorations.dart';
 import '../../../core/widgets/empty_state.dart';
+import '../../../core/widgets/remote_image.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../../models/exercise.dart';
 import '../../../services/api_service.dart';
@@ -139,40 +140,13 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
                 borderRadius: BorderRadius.circular(AppDecorations.radiusLg),
                 child: Stack(
                   children: [
-                    Image.network(
+                    RemoteImage(
                       // Thumbnail 400×400 (±150 KB); gambar penuh bisa 3 MB.
-                      exercise.mediumUrl,
+                      url: exercise.mediumUrl,
                       height: 230,
                       width: double.infinity,
-                      fit: BoxFit.cover,
                       cacheWidth: 780,
-                      gaplessPlayback: true,
-                      webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
-                      loadingBuilder: (context, child, progress) {
-                        if (progress == null) return child;
-                        return Container(
-                          height: 230,
-                          color: AppColors.surface,
-                          child: const Center(
-                            child: SizedBox(
-                              width: 26,
-                              height: 26,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2.2,
-                              ),
-                            ),
-                          ),
-                        );
-                      },
-                      errorBuilder: (context, error, stackTrace) => Container(
-                        height: 230,
-                        color: AppColors.surface,
-                        child: const Icon(
-                          Icons.fitness_center,
-                          size: 56,
-                          color: AppColors.textMuted,
-                        ),
-                      ),
+                      fallbackIcon: Icons.fitness_center,
                     ),
                     Positioned.fill(
                       child: DecoratedBox(

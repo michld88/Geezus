@@ -10,17 +10,35 @@ import '../../../services/location_service.dart';
 import '../../../services/notification_service.dart';
 import '../../../services/weather_service.dart';
 
-/// Satu baris hasil: lokasi + jarak dari posisi user.
+/// Satu baris hasil: lokasi latihan + jarak dari posisi user.
+/// [distanceMeters] null = GPS belum diukur (daftar tetap tampil).
 class _NearbyEntry {
   final LocationData location;
-  final double distanceMeters;
+  final double? distanceMeters;
 
-  const _NearbyEntry({required this.location, required this.distanceMeters});
+  const _NearbyEntry({required this.location, this.distanceMeters});
 
-  bool get isVeryClose => distanceMeters < kNearbyThresholdMeters;
+  bool get isMeasured => distanceMeters != null;
+
+  bool get isVeryClose =>
+      distanceMeters != null && distanceMeters! < kNearbyThresholdMeters;
+
+  /// Perkiraan waktu tempuh jalan kaki (≈4,8 km/jam).
+  String? get walkingEstimate {
+    final d = distanceMeters;
+    if (d == null) return null;
+    if (d < 80) return '< 1 mnt jalan kaki';
+    final minutes = (d / 80).ceil();
+    if (minutes >= 60) {
+      final h = minutes ~/ 60;
+      final m = minutes % 60;
+      return '± $h j $m mnt jalan kaki';
+    }
+    return '± $minutes mnt jalan kaki';
+  }
 }
 
-/// Tab "Nearby" — GPS + pengingat (Modul VII).
+/// Tab "Nearby" — GPS, ukur jarak ke titik lari, dan pengingat (Modul VII).
 class NearbyScreen extends StatefulWidget {
   const NearbyScreen({super.key});
 
@@ -38,7 +56,51 @@ class _NearbyScreenState extends State<NearbyScreen> {
   bool _isLoadingLocation = false;
   bool _isScheduling = false;
 
+  @override
+  void initState() {
+    super.initState();
+    // Daftar langsung tampil walau GPS belum diukur — jaraknya saja yang kosong.
+    _entries = _buildEntries(null);
+    _selectedLocation = dummyLocations.first;
+    _autoMeasure();
+  }
+
+  /// Ukur jarak begitu tab dibuka, tapi hanya kalau izin lokasi sudah ada.
+  ///
+  /// Sengaja tidak memunculkan dialog izin di sini — user yang memutuskan lewat
+  /// tombol "Cek Lokasi Saya" saat pertama kali.
+  Future<void> _autoMeasure() async {
+    if (!await LocationService.isPermissionGranted()) return;
+    if (!await LocationService.isServiceEnabled()) return;
+    if (!mounted) return;
+    await _checkLocation();
+  }
+
   // ---------------------------------------------------------------- lokasi
+
+  /// Susun ulang daftar. Kalau [pos] ada, hitung jarak dan urutkan terdekat.
+  List<_NearbyEntry> _buildEntries(Position? pos) {
+    final list = dummyLocations
+        .map(
+          (loc) => _NearbyEntry(
+            location: loc,
+            distanceMeters: pos == null
+                ? null
+                : LocationService.distanceInMeters(
+                    pos.latitude,
+                    pos.longitude,
+                    loc.lat,
+                    loc.lng,
+                  ),
+          ),
+        )
+        .toList();
+
+    if (pos != null) {
+      list.sort((a, b) => a.distanceMeters!.compareTo(b.distanceMeters!));
+    }
+    return list;
+  }
 
   Future<void> _checkLocation() async {
     setState(() => _isLoadingLocation = true);
@@ -59,21 +121,7 @@ class _NearbyScreenState extends State<NearbyScreen> {
       final position = await LocationService.getCurrentPosition();
       if (!mounted) return;
 
-      final entries =
-          dummyLocations
-              .map(
-                (loc) => _NearbyEntry(
-                  location: loc,
-                  distanceMeters: LocationService.distanceInMeters(
-                    position.latitude,
-                    position.longitude,
-                    loc.lat,
-                    loc.lng,
-                  ),
-                ),
-              )
-              .toList()
-            ..sort((a, b) => a.distanceMeters.compareTo(b.distanceMeters));
+      final entries = _buildEntries(position);
 
       setState(() {
         _position = position;
@@ -94,6 +142,30 @@ class _NearbyScreenState extends State<NearbyScreen> {
     } finally {
       if (mounted) setState(() => _isLoadingLocation = false);
     }
+  }
+
+  /// Jarak ke lokasi yang sedang dipilih (null = GPS belum aktif).
+  double? get _selectedDistanceMeters {
+    final pos = _position;
+    final loc = _selectedLocation;
+    if (pos == null || loc == null) return null;
+    return LocationService.distanceInMeters(
+      pos.latitude,
+      pos.longitude,
+      loc.lat,
+      loc.lng,
+    );
+  }
+
+  void _selectLocation(LocationData loc) {
+    setState(() => _selectedLocation = loc);
+    final dist = _selectedDistanceMeters;
+    _snack(
+      dist == null
+          ? '${loc.name} dipilih. Tekan "Cek Lokasi Saya" untuk mengukur jarak.'
+          : '${loc.name} dipilih · ${LocationService.formatDistance(dist)} '
+              'dari posisimu',
+    );
   }
 
   // ------------------------------------------------------------ notifikasi
@@ -184,18 +256,8 @@ class _NearbyScreenState extends State<NearbyScreen> {
 
   String _formatDateTime(DateTime dt) {
     const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'Mei',
-      'Jun',
-      'Jul',
-      'Agu',
-      'Sep',
-      'Okt',
-      'Nov',
-      'Des',
+      'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', //
+      'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
     ];
     final hh = dt.hour.toString().padLeft(2, '0');
     final mm = dt.minute.toString().padLeft(2, '0');
@@ -206,6 +268,9 @@ class _NearbyScreenState extends State<NearbyScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final selected = _selectedLocation;
+    final selectedDistance = _selectedDistanceMeters;
+
     return Scaffold(
       appBar: AppBar(title: const Text('Nearby')),
       body: SingleChildScrollView(
@@ -237,7 +302,7 @@ class _NearbyScreenState extends State<NearbyScreen> {
                       const SizedBox(width: 12),
                       const Expanded(
                         child: Text(
-                          'Latihan di sekitar kamu',
+                          'Temukan tempat lari',
                           style: TextStyle(
                             fontSize: 15.5,
                             fontWeight: FontWeight.w700,
@@ -250,8 +315,8 @@ class _NearbyScreenState extends State<NearbyScreen> {
                   ),
                   const SizedBox(height: 10),
                   const Text(
-                    'Geezus mengurutkan titik latihan dari yang paling dekat, '
-                    'dan menandai yang berjarak di bawah 150 m.',
+                    'Pilih satu titik lari di bawah — jaraknya diukur dari '
+                    'posisimu sekarang.',
                     style: TextStyle(
                       fontSize: 12,
                       height: 1.45,
@@ -260,7 +325,9 @@ class _NearbyScreenState extends State<NearbyScreen> {
                   ),
                   const SizedBox(height: 16),
                   AppButton(
-                    label: 'Cek Lokasi Saya',
+                    label: _position == null
+                        ? 'Cek Lokasi Saya'
+                        : 'Ukur Ulang Jarak',
                     icon: Icons.my_location,
                     isLoading: _isLoadingLocation,
                     onPressed: _checkLocation,
@@ -276,33 +343,54 @@ class _NearbyScreenState extends State<NearbyScreen> {
               const SizedBox(height: 12),
               _WeatherCard(weather: _weather!),
             ],
-            const SizedBox(height: 20),
+            const SizedBox(height: 22),
 
+            // ------------------------------------- kartu lokasi yang dipilih
+            if (selected != null) ...[
+              const SectionHeader(title: 'Lokasi Dipilih'),
+              _SelectedLocationCard(
+                location: selected,
+                distanceMeters: selectedDistance,
+                onMeasure: _isLoadingLocation ? null : _checkLocation,
+              ),
+              const SizedBox(height: 22),
+            ],
+
+            // ------------------------------------------------- semua titik
             SectionHeader(
-              title: 'Lokasi Terdekat',
-              actionLabel: _entries.isEmpty ? null : 'Perbarui',
-              onAction: _entries.isEmpty ? null : _checkLocation,
+              title: 'Titik Lari (${_entries.length})',
+              actionLabel: _position == null ? null : 'Terdekat',
             ),
-            if (_entries.isEmpty)
+            if (_position == null)
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(18),
-                decoration: AppDecorations.card(
-                  radius: AppDecorations.radiusMd,
+                padding: const EdgeInsets.all(14),
+                decoration: AppDecorations.card(radius: 14),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.info_outline,
+                      size: 16,
+                      color: AppColors.textDim,
+                    ),
+                    const SizedBox(width: 9),
+                    const Expanded(
+                      child: Text(
+                        'Jarak belum diukur. Tekan "Cek Lokasi Saya" untuk '
+                        'mengurutkan dari yang terdekat.',
+                        style: TextStyle(
+                          color: AppColors.textMuted,
+                          fontSize: 11.5,
+                          height: 1.45,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                child: const Text(
-                  'Tekan "Cek Lokasi Saya" untuk melihat jarak ke setiap '
-                  'titik latihan.',
-                  style: TextStyle(
-                    color: AppColors.textMuted,
-                    fontSize: 12.5,
-                    height: 1.5,
-                  ),
-                ),
-              )
-            else
-              ..._entries.map(_buildEntryTile),
-            const SizedBox(height: 26),
+              ),
+            const SizedBox(height: 10),
+            ..._entries.map(_buildEntryTile),
+            const SizedBox(height: 16),
 
             // --------------------------------------------------- pengingat
             const SectionHeader(title: 'Pengingat Latihan'),
@@ -343,7 +431,10 @@ class _NearbyScreenState extends State<NearbyScreen> {
                           ),
                         )
                         .toList(),
-                    onChanged: (val) => setState(() => _selectedLocation = val),
+                    onChanged: (val) {
+                      if (val == null) return;
+                      setState(() => _selectedLocation = val);
+                    },
                   ),
                   const SizedBox(height: 12),
 
@@ -421,45 +512,63 @@ class _NearbyScreenState extends State<NearbyScreen> {
   }
 
   Widget _buildEntryTile(_NearbyEntry entry) {
+    final loc = entry.location;
+    final isSelected = _selectedLocation?.name == loc.name;
     final close = entry.isVeryClose;
-    final accent = close ? AppColors.action : AppColors.primaryLight;
+    final accent = isSelected
+        ? AppColors.primaryLight
+        : (close ? AppColors.action : AppColors.textMuted);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
-        gradient: close
+        gradient: isSelected
             ? LinearGradient(
                 begin: Alignment.centerLeft,
                 end: Alignment.centerRight,
                 colors: [
-                  AppColors.action.withValues(alpha: 0.16),
+                  AppColors.primary.withValues(alpha: 0.22),
                   AppColors.surface,
                 ],
               )
-            : null,
-        color: close ? null : AppColors.surface,
+            : (close
+                  ? LinearGradient(
+                      begin: Alignment.centerLeft,
+                      end: Alignment.centerRight,
+                      colors: [
+                        AppColors.action.withValues(alpha: 0.14),
+                        AppColors.surface,
+                      ],
+                    )
+                  : null),
+        color: (isSelected || close) ? null : AppColors.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: close
-              ? AppColors.action.withValues(alpha: 0.45)
-              : AppColors.border,
+          color: isSelected
+              ? AppColors.primaryLight.withValues(alpha: 0.55)
+              : (close
+                    ? AppColors.action.withValues(alpha: 0.4)
+                    : AppColors.border),
+          width: isSelected ? 1.4 : 1,
         ),
       ),
       child: ListTile(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
         leading: Container(
           width: 38,
           height: 38,
           decoration: AppDecorations.iconChip(color: accent, radius: 11),
           child: Icon(
-            close ? Icons.check_circle_outline : Icons.place_outlined,
+            isSelected
+                ? Icons.check_circle
+                : (close ? Icons.near_me : Icons.place_outlined),
             color: accent,
             size: 19,
           ),
         ),
         title: Text(
-          entry.location.name,
+          loc.name,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(
@@ -472,31 +581,281 @@ class _NearbyScreenState extends State<NearbyScreen> {
         subtitle: Padding(
           padding: const EdgeInsets.only(top: 3),
           child: Text(
-            '${entry.location.type} · '
-            '${LocationService.formatDistance(entry.distanceMeters)}',
+            '${loc.type} · ${_distanceLabel(entry)}',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: TextStyle(
               fontSize: 11,
-              color: close ? AppColors.action : AppColors.textDim,
+              color: isSelected
+                  ? AppColors.primaryLight
+                  : (close ? AppColors.action : AppColors.textDim),
               fontWeight: FontWeight.w500,
             ),
           ),
         ),
-        trailing: close
+        trailing: isSelected
             ? Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: AppDecorations.pill(color: AppColors.action),
+                decoration: AppDecorations.pill(color: AppColors.primaryLight),
                 child: const Text(
-                  'DEKAT',
+                  'DIPILIH',
                   style: TextStyle(
-                    fontSize: 9,
+                    fontSize: 8.5,
                     letterSpacing: 0.6,
-                    color: AppColors.action,
+                    color: AppColors.primaryLight,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
               )
-            : null,
-        onTap: () => setState(() => _selectedLocation = entry.location),
+            : (close
+                  ? Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: AppDecorations.pill(color: AppColors.action),
+                      child: const Text(
+                        'DEKAT',
+                        style: TextStyle(
+                          fontSize: 8.5,
+                          letterSpacing: 0.6,
+                          color: AppColors.action,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    )
+                  : null),
+        onTap: () => _selectLocation(loc),
+      ),
+    );
+  }
+
+  String _distanceLabel(_NearbyEntry entry) {
+    final d = entry.distanceMeters;
+    if (d == null) return 'jarak belum diukur';
+    return LocationService.formatDistance(d);
+  }
+}
+
+// ---------------------------------------------------------------- sub-widget
+
+/// Kartu besar: lokasi yang dipilih + jarak dari posisi sekarang.
+class _SelectedLocationCard extends StatelessWidget {
+  final LocationData location;
+  final double? distanceMeters;
+  final VoidCallback? onMeasure;
+
+  const _SelectedLocationCard({
+    required this.location,
+    required this.distanceMeters,
+    this.onMeasure,
+  });
+
+  String? get _walking {
+    final d = distanceMeters;
+    if (d == null) return null;
+    if (d < 80) return '< 1 mnt jalan kaki';
+    final minutes = (d / 80).ceil();
+    if (minutes >= 60) {
+      return '± ${minutes ~/ 60} jam ${minutes % 60} mnt jalan kaki';
+    }
+    return '± $minutes mnt jalan kaki';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final d = distanceMeters;
+    final isNear = d != null && d < kNearbyThresholdMeters;
+    final accent = isNear ? AppColors.action : AppColors.primaryLight;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        gradient: isNear
+            ? LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  AppColors.action.withValues(alpha: 0.20),
+                  AppColors.surface,
+                ],
+              )
+            : AppColors.cardGradient,
+        borderRadius: BorderRadius.circular(AppDecorations.radiusLg),
+        border: Border.all(
+          color: isNear
+              ? AppColors.action.withValues(alpha: 0.45)
+              : AppColors.border,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 34,
+                height: 34,
+                decoration: AppDecorations.iconChip(color: accent),
+                child: Icon(
+                  Icons.place,
+                  size: 18,
+                  color: accent,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      location.name,
+                      maxLines: 2,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.3,
+                        height: 1.25,
+                        color: AppColors.textMain,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      location.type,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 0.3,
+                        color: AppColors.textDim,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          if (location.note.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Text(
+              location.note,
+              style: const TextStyle(
+                fontSize: 11.5,
+                height: 1.45,
+                color: AppColors.textMuted,
+              ),
+            ),
+          ],
+          const SizedBox(height: 14),
+
+          // ---------------------------------------------- angka jarak besar
+          if (d == null)
+            Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    'Jarak belum diukur.',
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      color: AppColors.textMuted,
+                    ),
+                  ),
+                ),
+                TextButton.icon(
+                  onPressed: onMeasure,
+                  icon: const Icon(Icons.straighten, size: 16),
+                  label: const Text('Ukur'),
+                ),
+              ],
+            )
+          else
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'JARAK DARI POSISIMU',
+                  style: TextStyle(
+                    fontSize: 9,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.2,
+                    color: AppColors.textDim,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Text(
+                      d < 1000
+                          ? d.toStringAsFixed(0)
+                          : (d / 1000).toStringAsFixed(1),
+                      style: TextStyle(
+                        fontSize: 34,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -1.4,
+                        height: 1.0,
+                        color: accent,
+                      ),
+                    ),
+                    const SizedBox(width: 5),
+                    Text(
+                      d < 1000 ? 'meter' : 'km',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textDim,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  _walking ?? '',
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    color: AppColors.textMuted,
+                  ),
+                ),
+                if (isNear) ...[
+                  const SizedBox(height: 10),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 7,
+                    ),
+                    decoration: AppDecorations.pill(color: AppColors.action),
+                    child: const Text(
+                      'Kamu sudah di area ini — siap mulai lari.',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.action,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          const SizedBox(height: 12),
+          const Divider(),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              const Icon(Icons.my_location, size: 13, color: AppColors.textDim),
+              const SizedBox(width: 6),
+              Text(
+                '${location.lat.toStringAsFixed(5)}, '
+                '${location.lng.toStringAsFixed(5)}',
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontFamily: 'monospace',
+                  color: AppColors.textDim,
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

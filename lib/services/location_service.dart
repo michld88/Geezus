@@ -10,6 +10,16 @@ class LocationService {
     return Geolocator.isLocationServiceEnabled();
   }
 
+  /// Apakah izin lokasi sudah pernah diberikan? (tanpa memunculkan dialog)
+  ///
+  /// Dipakai untuk mengukur jarak otomatis saat tab dibuka: kalau izin sudah
+  /// ada kita ukur diam-diam, kalau belum kita tunggu user menekan tombol.
+  static Future<bool> isPermissionGranted() async {
+    final permission = await Geolocator.checkPermission();
+    return permission == LocationPermission.whileInUse ||
+        permission == LocationPermission.always;
+  }
+
   /// Pastikan izin lokasi sudah diberikan.
   ///
   /// Mengembalikan `true` kalau boleh lanjut mengambil posisi.
